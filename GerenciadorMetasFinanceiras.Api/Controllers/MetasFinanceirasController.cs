@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using GerenciadorMetasFinanceiras.Api.DTOs.Requests;
+using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Core.Entities;
+using GerenciadorMetasFinanceiras.Core.Models.Responses;
 
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
@@ -21,12 +22,16 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [HttpGet]
         public IActionResult ListarMetas()
         {
-            return Ok(service.ListarMetas());
+            List<MetaFinanceiraResponse> respostas = service.ListarMetas()
+                .Select(ConverterParaResposta)
+                .ToList();
+
+            return Ok(respostas);
         }
 
 
         [HttpGet("{id}")]
-        public IActionResult ConsultarMeta(Guid id)
+        public IActionResult ConsultarMeta(long id)
         {
             MetaFinanceira? meta = service.ConsultarMeta(id);
 
@@ -35,7 +40,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 return NotFound("Meta financeira não encontrada.");
             }
 
-            return Ok(meta);
+            return Ok(ConverterParaResposta(meta));
         }
 
         [HttpPost]
@@ -52,7 +57,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 return CreatedAtAction(
                     nameof(ConsultarMeta),
                     new { id = meta.Id },
-                    meta
+                    ConverterParaResposta(meta)
                 );
             }
             catch (ArgumentException ex)
@@ -63,7 +68,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
 
         [HttpPut("{id}")]
-        public IActionResult AtualizarMeta(Guid id, AtualizacaoMetaFinanceiraRequest cadastro)
+        public IActionResult AtualizarMeta(long id, AtualizacaoMetaFinanceiraRequest cadastro)
         {
             try
             {
@@ -79,7 +84,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                     return NotFound("Meta financeira não encontrada.");
                 }
 
-                return Ok(meta);
+                return Ok(ConverterParaResposta(meta));
             }
             catch (ArgumentException ex)
             {
@@ -89,7 +94,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPatch("{id}")]
         public IActionResult AtualizarMetaParcial(
-    Guid id, AtualizacaoParcialMetaFinanceiraRequest cadastro)
+    long id, AtualizacaoParcialMetaFinanceiraRequest cadastro)
         {
             try
             {
@@ -105,7 +110,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                     return NotFound("Meta financeira não encontrada.");
                 }
 
-                return Ok(meta);
+                return Ok(ConverterParaResposta(meta));
             }
             catch (ArgumentException ex)
             {
@@ -114,7 +119,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public IActionResult ExcluirMeta(Guid id)
+        public IActionResult ExcluirMeta(long id)
         {
             bool excluida = service.ExcluirMeta(id);
 
@@ -124,6 +129,17 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             }
 
             return NoContent();
+        }
+
+        private MetaFinanceiraResponse ConverterParaResposta(MetaFinanceira meta)
+        {
+            return new MetaFinanceiraResponse
+            {
+                Id = meta.Id,
+                Nome = meta.Nome,
+                ValorObjetivo = meta.ValorObjetivo,
+                ValorEconomizado = meta.ValorEconomizado
+            };
         }
     }
 }

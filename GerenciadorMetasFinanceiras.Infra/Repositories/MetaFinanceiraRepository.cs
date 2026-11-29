@@ -1,4 +1,5 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using GerenciadorMetasFinanceiras.Core.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 
 namespace GerenciadorMetasFinanceiras.Infra.Repositories
@@ -6,20 +7,23 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
     public class MetaFinanceiraRepository : IMetaFinanceiraRepository
     {
         private readonly List<MetaFinanceira> metas = new List<MetaFinanceira>();
+        private long proximoId = 1;
 
         public List<MetaFinanceira> ListarMetas()
         {
             return metas;
         }
 
-        public MetaFinanceira? ConsultarMeta(Guid id)
+        public MetaFinanceira? ConsultarMeta(long id)
         {
             return metas.Find(m => m.Id == id);
         }
 
         public void CadastrarMeta(MetaFinanceira meta)
         {
-            meta.Id = Guid.NewGuid();
+            meta.Id = proximoId;
+            proximoId++;
+
             metas.Add(meta);
         }
 
@@ -33,7 +37,7 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
             }
         }
 
-        public void ExcluirMeta(Guid id)
+        public void ExcluirMeta(long id)
         {
             MetaFinanceira? meta = ConsultarMeta(id);
 
@@ -43,6 +47,4 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
             }
         }
     }
-
-
 }

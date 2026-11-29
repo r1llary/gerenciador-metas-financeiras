@@ -1,4 +1,4 @@
-﻿namespace GerenciadorMetasFinanceiras.Api.DTOs.Requests
+﻿namespace GerenciadorMetasFinanceiras.Core.Models.Requests
 {
     public class CadastroMetaFinanceiraRequest
     {
