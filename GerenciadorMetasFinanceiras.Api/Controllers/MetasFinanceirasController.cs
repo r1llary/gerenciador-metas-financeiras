@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Core.Entities;
 using GerenciadorMetasFinanceiras.Core.Models.Responses;
-
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
@@ -18,7 +18,6 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             this.service = service;
         }
 
-
         [HttpGet]
         public IActionResult ListarMetas()
         {
@@ -28,7 +27,6 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
             return Ok(respostas);
         }
-
 
         [HttpGet("{id}")]
         public IActionResult ConsultarMeta(long id)
@@ -51,7 +49,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 MetaFinanceira meta = service.CadastrarMeta(
                     cadastro.Nome,
                     cadastro.ValorObjetivo,
-                    cadastro.ValorEconomizado
+                    cadastro.UsuarioId
                 );
 
                 return CreatedAtAction(
@@ -66,17 +64,16 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             }
         }
 
-
         [HttpPut("{id}")]
-        public IActionResult AtualizarMeta(long id, AtualizacaoMetaFinanceiraRequest cadastro)
+        public IActionResult AtualizarMeta(
+            long id, AtualizacaoMetaFinanceiraRequest cadastro)
         {
             try
             {
                 MetaFinanceira? meta = service.AtualizarMeta(
                     id,
                     cadastro.Nome,
-                    cadastro.ValorObjetivo,
-                    cadastro.ValorEconomizado
+                    cadastro.ValorObjetivo
                 );
 
                 if (meta == null)
@@ -94,15 +91,14 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPatch("{id}")]
         public IActionResult AtualizarMetaParcial(
-    long id, AtualizacaoParcialMetaFinanceiraRequest cadastro)
+            long id, AtualizacaoParcialMetaFinanceiraRequest cadastro)
         {
             try
             {
                 MetaFinanceira? meta = service.AtualizarMetaParcial(
                     id,
                     cadastro.Nome,
-                    cadastro.ValorObjetivo,
-                    cadastro.ValorEconomizado
+                    cadastro.ValorObjetivo
                 );
 
                 if (meta == null)
@@ -121,14 +117,21 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [HttpDelete("{id}")]
         public IActionResult ExcluirMeta(long id)
         {
-            bool excluida = service.ExcluirMeta(id);
-
-            if (excluida == false)
+            try
             {
-                return NotFound("Meta financeira não encontrada.");
-            }
+                bool excluida = service.ExcluirMeta(id);
 
-            return NoContent();
+                if (!excluida)
+                {
+                    return NotFound("Meta financeira não encontrada.");
+                }
+
+                return NoContent();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
         }
 
         private MetaFinanceiraResponse ConverterParaResposta(MetaFinanceira meta)
@@ -138,7 +141,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 Id = meta.Id,
                 Nome = meta.Nome,
                 ValorObjetivo = meta.ValorObjetivo,
-                ValorEconomizado = meta.ValorEconomizado
+                ValorEconomizado = service.CalcularValorEconomizado(meta.Id)
             };
         }
     }
