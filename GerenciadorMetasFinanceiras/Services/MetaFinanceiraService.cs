@@ -17,7 +17,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             return repository.ListarMetas();
         }
 
-        public MetaFinanceira? ConsultarMeta(Guid id)
+        public MetaFinanceira? ConsultarMeta(long id)
         {
             return repository.ConsultarMeta(id);
         }
@@ -37,7 +37,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira? AtualizarMeta(
-    Guid id, string nome, decimal valorObjetivo, decimal valorEconomizado)
+    long id, string nome, decimal valorObjetivo, decimal valorEconomizado)
         {
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
@@ -60,7 +60,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira? AtualizarMetaParcial(
-    Guid id,
+    long id,
     string? nome,
     decimal? valorObjetivo,
     decimal? valorEconomizado)
@@ -85,7 +85,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             return meta;
         }
 
-        public bool ExcluirMeta(Guid id)
+        public bool ExcluirMeta(long id)
         {
             MetaFinanceira? meta = repository.ConsultarMeta(id);
 

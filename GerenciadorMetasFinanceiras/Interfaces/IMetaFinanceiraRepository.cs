@@ -6,12 +6,12 @@ namespace GerenciadorMetasFinanceiras.Core.Interfaces
     {
         List<MetaFinanceira> ListarMetas();
 
-        MetaFinanceira? ConsultarMeta(Guid id);
+        MetaFinanceira? ConsultarMeta(long id);
 
         void CadastrarMeta(MetaFinanceira meta);
 
         void AtualizarMeta(MetaFinanceira meta);
 
-        void ExcluirMeta(Guid id);
+        void ExcluirMeta(long id);
     }
 }

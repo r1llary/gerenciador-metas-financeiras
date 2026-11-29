@@ -8,16 +8,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Models\**" />
+    <Content Remove="Models\**" />
+    <EmbeddedResource Remove="Models\**" />
+    <None Remove="Models\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\GerenciadorMetasFinanceiras\GerenciadorMetasFinanceiras.Core.csproj" />
     <ProjectReference Include="..\GerenciadorMetasFinanceiras.Infra\GerenciadorMetasFinanceiras.Infra.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="DTOs\Responses\" />
   </ItemGroup>
 
 </Project>
