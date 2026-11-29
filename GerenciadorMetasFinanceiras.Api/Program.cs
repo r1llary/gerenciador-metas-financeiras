@@ -10,7 +10,15 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IMetaFinanceiraRepository, MetaFinanceiraRepository>();
 
-builder.Services.AddSingleton<MetaFinanceiraService>();
+builder.Services.AddSingleton<IUsuarioRepository, UsuarioRepository>();
+
+builder.Services.AddSingleton<ITransacaoRepository, TransacaoRepository>();
+
+builder.Services.AddScoped<MetaFinanceiraService>();
+
+builder.Services.AddScoped<TransacaoService>();
+
+builder.Services.AddScoped<UsuarioService>();
 
 var app = builder.Build();
 

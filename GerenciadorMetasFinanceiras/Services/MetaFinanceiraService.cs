@@ -1,4 +1,6 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using GerenciadorMetasFinanceiras.Core.Entities;
+using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 
 namespace GerenciadorMetasFinanceiras.Core.Services
@@ -6,10 +8,17 @@ namespace GerenciadorMetasFinanceiras.Core.Services
     public class MetaFinanceiraService
     {
         private readonly IMetaFinanceiraRepository repository;
+        private readonly IUsuarioRepository usuarioRepository;
+        private readonly ITransacaoRepository transacaoRepository;
 
-        public MetaFinanceiraService(IMetaFinanceiraRepository repository)
+        public MetaFinanceiraService(
+            IMetaFinanceiraRepository repository,
+            IUsuarioRepository usuarioRepository,
+            ITransacaoRepository transacaoRepository)
         {
             this.repository = repository;
+            this.usuarioRepository = usuarioRepository;
+            this.transacaoRepository = transacaoRepository;
         }
 
         public List<MetaFinanceira> ListarMetas()
@@ -22,13 +31,42 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             return repository.ConsultarMeta(id);
         }
 
-        public MetaFinanceira CadastrarMeta(
-    string nome, decimal valorObjetivo, decimal valorEconomizado)
+        public decimal CalcularValorEconomizado(long metaFinanceiraId)
         {
+            List<Transacao> transacoes =
+                transacaoRepository.ListarTransacoesPorMeta(metaFinanceiraId);
+
+            decimal saldo = 0m;
+
+            foreach (Transacao transacao in transacoes)
+            {
+                if (transacao.Tipo == TipoTransacao.Deposito)
+                {
+                    saldo += transacao.Valor;
+                }
+                else if (transacao.Tipo == TipoTransacao.Retirada)
+                {
+                    saldo -= transacao.Valor;
+                }
+            }
+
+            return saldo;
+        }
+
+        public MetaFinanceira CadastrarMeta(
+            string nome, decimal valorObjetivo, long usuarioId)
+        {
+            Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId);
+
+            if (usuario == null)
+            {
+                throw new ArgumentException("O usuário informado não existe.");
+            }
+
             MetaFinanceira meta = new MetaFinanceira(
                 nome,
                 valorObjetivo,
-                valorEconomizado
+                usuarioId
             );
 
             repository.CadastrarMeta(meta);
@@ -37,7 +75,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira? AtualizarMeta(
-    long id, string nome, decimal valorObjetivo, decimal valorEconomizado)
+            long id, string nome, decimal valorObjetivo)
         {
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
@@ -49,7 +87,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             MetaFinanceira meta = new MetaFinanceira(
                 nome,
                 valorObjetivo,
-                valorEconomizado
+                metaExistente.UsuarioId
             );
 
             meta.Id = id;
@@ -60,10 +98,9 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira? AtualizarMetaParcial(
-    long id,
-    string? nome,
-    decimal? valorObjetivo,
-    decimal? valorEconomizado)
+            long id,
+            string? nome,
+            decimal? valorObjetivo)
         {
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
@@ -75,7 +112,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             MetaFinanceira meta = new MetaFinanceira(
                 nome ?? metaExistente.Nome,
                 valorObjetivo ?? metaExistente.ValorObjetivo,
-                valorEconomizado ?? metaExistente.ValorEconomizado
+                metaExistente.UsuarioId
             );
 
             meta.Id = id;
@@ -92,6 +129,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             if (meta == null)
             {
                 return false;
+            }
+
+            List<Transacao> transacoes =
+                transacaoRepository.ListarTransacoesPorMeta(id);
+
+            if (transacoes.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    "Não é possível excluir uma meta financeira que possui transações registradas.");
             }
 
             repository.ExcluirMeta(id);
