@@ -1,40 +1,38 @@
-﻿
-using GerenciadorMetasFinanceiras.Core.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Infra.Data;
 
 namespace GerenciadorMetasFinanceiras.Infra.Repositories
 {
     public class MetaFinanceiraRepository : IMetaFinanceiraRepository
     {
-        private readonly List<MetaFinanceira> metas = new List<MetaFinanceira>();
-        private long proximoId = 1;
+        private readonly GerenciadorMetasFinanceirasContext contexto;
+
+        public MetaFinanceiraRepository(GerenciadorMetasFinanceirasContext contexto)
+        {
+            this.contexto = contexto;
+        }
 
         public List<MetaFinanceira> ListarMetas()
         {
-            return metas;
+            return contexto.MetasFinanceiras.ToList();
         }
 
         public MetaFinanceira? ConsultarMeta(long id)
         {
-            return metas.Find(m => m.Id == id);
+            return contexto.MetasFinanceiras.Find(id);
         }
 
         public void CadastrarMeta(MetaFinanceira meta)
         {
-            meta.Id = proximoId;
-            proximoId++;
-
-            metas.Add(meta);
+            contexto.MetasFinanceiras.Add(meta);
+            contexto.SaveChanges();
         }
 
         public void AtualizarMeta(MetaFinanceira meta)
         {
-            int indice = metas.FindIndex(m => m.Id == meta.Id);
-
-            if (indice != -1)
-            {
-                metas[indice] = meta;
-            }
+            contexto.MetasFinanceiras.Update(meta);
+            contexto.SaveChanges();
         }
 
         public void ExcluirMeta(long id)
@@ -43,7 +41,8 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
 
             if (meta != null)
             {
-                metas.Remove(meta);
+                contexto.MetasFinanceiras.Remove(meta);
+                contexto.SaveChanges();
             }
         }
     }
