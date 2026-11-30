@@ -1,45 +1,43 @@
-﻿
-using GerenciadorMetasFinanceiras.Core.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Infra.Data;
 
 namespace GerenciadorMetasFinanceiras.Infra.Repositories
 {
     public class UsuarioRepository : IUsuarioRepository
     {
-        private readonly List<Usuario> usuarios = new List<Usuario>();
-        private long proximoId = 1;
+        private readonly GerenciadorMetasFinanceirasContext contexto;
+
+        public UsuarioRepository(GerenciadorMetasFinanceirasContext contexto)
+        {
+            this.contexto = contexto;
+        }
 
         public List<Usuario> ListarUsuarios()
         {
-            return usuarios;
+            return contexto.Usuarios.ToList();
         }
 
         public Usuario? ConsultarUsuario(long id)
         {
-            return usuarios.Find(u => u.Id == id);
+            return contexto.Usuarios.Find(id);
         }
 
         public Usuario? ConsultarUsuarioPorEmail(string email)
         {
-            return usuarios.Find(u => u.Email == email);
+            return contexto.Usuarios.FirstOrDefault(u => u.Email == email);
         }
 
         public void CadastrarUsuario(Usuario usuario)
         {
-            usuario.Id = proximoId;
-            proximoId++;
-
-            usuarios.Add(usuario);
+            contexto.Usuarios.Add(usuario);
+            contexto.SaveChanges();
         }
 
         public void AtualizarUsuario(Usuario usuario)
         {
-            int indice = usuarios.FindIndex(u => u.Id == usuario.Id);
-
-            if (indice != -1)
-            {
-                usuarios[indice] = usuario;
-            }
+            contexto.Usuarios.Update(usuario);
+            contexto.SaveChanges();
         }
 
         public void ExcluirUsuario(long id)
@@ -48,7 +46,8 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
 
             if (usuario != null)
             {
-                usuarios.Remove(usuario);
+                contexto.Usuarios.Remove(usuario);
+                contexto.SaveChanges();
             }
         }
     }

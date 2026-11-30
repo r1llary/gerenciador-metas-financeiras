@@ -485,3 +485,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Banco de dados SQLite
+GerenciadorMetasFinanceiras.Api/*.db
+GerenciadorMetasFinanceiras.Api/*.db-shm
+GerenciadorMetasFinanceiras.Api/*.db-wal
+GerenciadorMetasFinanceiras.Api/*.db-wal
+GerenciadorMetasFinanceiras.Api/*.db-journal

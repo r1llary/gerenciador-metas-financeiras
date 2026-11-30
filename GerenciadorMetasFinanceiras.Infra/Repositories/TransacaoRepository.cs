@@ -1,26 +1,29 @@
-﻿
-using GerenciadorMetasFinanceiras.Core.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Infra.Data;
 
 namespace GerenciadorMetasFinanceiras.Infra.Repositories
 {
     public class TransacaoRepository : ITransacaoRepository
     {
-        private readonly List<Transacao> transacoes = new List<Transacao>();
-        private long proximoId = 1;
+        private readonly GerenciadorMetasFinanceirasContext contexto;
+
+        public TransacaoRepository(GerenciadorMetasFinanceirasContext contexto)
+        {
+            this.contexto = contexto;
+        }
 
         public List<Transacao> ListarTransacoesPorMeta(long metaFinanceiraId)
         {
-            return transacoes
-                .FindAll(t => t.MetaFinanceiraId == metaFinanceiraId);
+            return contexto.Transacoes
+                .Where(t => t.MetaFinanceiraId == metaFinanceiraId)
+                .ToList();
         }
 
         public void CadastrarTransacao(Transacao transacao)
         {
-            transacao.Id = proximoId;
-            proximoId++;
-
-            transacoes.Add(transacao);
+            contexto.Transacoes.Add(transacao);
+            contexto.SaveChanges();
         }
     }
 }

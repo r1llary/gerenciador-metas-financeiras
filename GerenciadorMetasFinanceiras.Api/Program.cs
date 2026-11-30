@@ -1,6 +1,8 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Infra.Repositories;
+using GerenciadorMetasFinanceiras.Infra.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,17 +10,21 @@ builder.Services.AddControllers();
 
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<IMetaFinanceiraRepository, MetaFinanceiraRepository>();
+builder.Services.AddScoped<IMetaFinanceiraRepository, MetaFinanceiraRepository>();
 
-builder.Services.AddSingleton<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
-builder.Services.AddSingleton<ITransacaoRepository, TransacaoRepository>();
+builder.Services.AddScoped<ITransacaoRepository, TransacaoRepository>();
 
 builder.Services.AddScoped<MetaFinanceiraService>();
 
 builder.Services.AddScoped<TransacaoService>();
 
 builder.Services.AddScoped<UsuarioService>();
+
+builder.Services.AddDbContext<GerenciadorMetasFinanceirasContext>(options =>
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("ConexaoSQLite")));
 
 var app = builder.Build();
 
