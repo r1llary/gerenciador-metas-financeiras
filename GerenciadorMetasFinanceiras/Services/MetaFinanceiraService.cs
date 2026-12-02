@@ -2,6 +2,8 @@
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using Microsoft.Extensions.Logging;
+
 
 namespace GerenciadorMetasFinanceiras.Core.Services
 {
@@ -11,14 +13,18 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         private readonly IUsuarioRepository usuarioRepository;
         private readonly ITransacaoRepository transacaoRepository;
 
+        private readonly ILogger<MetaFinanceiraService> logger;
+
         public MetaFinanceiraService(
             IMetaFinanceiraRepository repository,
             IUsuarioRepository usuarioRepository,
-            ITransacaoRepository transacaoRepository)
+            ITransacaoRepository transacaoRepository,
+            ILogger<MetaFinanceiraService> logger)
         {
             this.repository = repository;
             this.usuarioRepository = usuarioRepository;
             this.transacaoRepository = transacaoRepository;
+            this.logger = logger;
         }
 
         private static void ValidarNomeEValor(
@@ -40,7 +46,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
         public List<MetaFinanceira> ListarMetas()
         {
-            return repository.ListarMetas();
+
+            logger.LogDebug("Consultando metas financeiras no banco de dados.");
+
+            List<MetaFinanceira> metas = repository.ListarMetas();
+
+            logger.LogInformation(
+                "Consulta de metas financeiras concluída. {Quantidade} registros retornados.", metas.Count);
+                                    
+            return metas;
         }
 
         public MetaFinanceira? ConsultarMeta(long id)
