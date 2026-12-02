@@ -1,5 +1,5 @@
 ﻿
-using GerenciadorMetasFinanceiras.Core.Entities;
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 
@@ -19,6 +19,23 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             this.repository = repository;
             this.usuarioRepository = usuarioRepository;
             this.transacaoRepository = transacaoRepository;
+        }
+
+        private static void ValidarNomeEValor(
+            string nome,
+            decimal valorObjetivo)
+        {
+            if (string.IsNullOrWhiteSpace(nome))
+            {
+                throw new ArgumentException(
+                    "A meta precisa ter um nome e não pode conter apenas espaços.");
+            }
+
+            if (valorObjetivo <= 0)
+            {
+                throw new ArgumentException(
+                    "O valor da meta deve ser maior que zero.");
+            }
         }
 
         public List<MetaFinanceira> ListarMetas()
@@ -54,13 +71,24 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira CadastrarMeta(
-            string nome, decimal valorObjetivo, long usuarioId)
+            string nome,
+            decimal valorObjetivo,
+            long usuarioId)
         {
+            ValidarNomeEValor(nome, valorObjetivo);
+
+            if (usuarioId <= 0)
+            {
+                throw new ArgumentException(
+                    "A meta deve estar vinculada a um usuário válido.");
+            }
+
             Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId);
 
             if (usuario == null)
             {
-                throw new ArgumentException("O usuário informado não existe.");
+                throw new ArgumentException(
+                    "O usuário informado não existe.");
             }
 
             MetaFinanceira meta = new MetaFinanceira(
@@ -75,7 +103,9 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         }
 
         public MetaFinanceira? AtualizarMeta(
-            long id, string nome, decimal valorObjetivo)
+    long id,
+    string nome,
+    decimal valorObjetivo)
         {
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
@@ -84,23 +114,19 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 return null;
             }
 
-            MetaFinanceira meta = new MetaFinanceira(
-                nome,
-                valorObjetivo,
-                metaExistente.UsuarioId
-            );
+            ValidarNomeEValor(nome, valorObjetivo);
 
-            meta.Id = id;
+            metaExistente.AtualizarDados(nome, valorObjetivo);
 
-            repository.AtualizarMeta(meta);
+            repository.AtualizarMeta(metaExistente);
 
-            return meta;
+            return metaExistente;
         }
 
         public MetaFinanceira? AtualizarMetaParcial(
-            long id,
-            string? nome,
-            decimal? valorObjetivo)
+    long id,
+    string? nome,
+    decimal? valorObjetivo)
         {
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
@@ -109,17 +135,24 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 return null;
             }
 
-            MetaFinanceira meta = new MetaFinanceira(
-                nome ?? metaExistente.Nome,
-                valorObjetivo ?? metaExistente.ValorObjetivo,
-                metaExistente.UsuarioId
+            string nomeAtualizado = nome ?? metaExistente.Nome;
+
+            decimal valorObjetivoAtualizado =
+                valorObjetivo ?? metaExistente.ValorObjetivo;
+
+            ValidarNomeEValor(
+                nomeAtualizado,
+                valorObjetivoAtualizado
             );
 
-            meta.Id = id;
+            metaExistente.AtualizarDados(
+                nomeAtualizado,
+                valorObjetivoAtualizado
+            );
 
-            repository.AtualizarMeta(meta);
+            repository.AtualizarMeta(metaExistente);
 
-            return meta;
+            return metaExistente;
         }
 
         public bool ExcluirMeta(long id)

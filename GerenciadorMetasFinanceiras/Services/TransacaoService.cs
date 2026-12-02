@@ -1,4 +1,5 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 
@@ -39,6 +40,24 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             TipoTransacao tipo,
             decimal valor)
         {
+            if (metaFinanceiraId <= 0)
+            {
+                throw new ArgumentException(
+                    "A transação deve estar vinculada a uma meta financeira.");
+            }
+
+            if (!Enum.IsDefined(typeof(TipoTransacao), tipo))
+            {
+                throw new ArgumentException(
+                    "O tipo de transação informado é inválido.");
+            }
+
+            if (valor <= 0)
+            {
+                throw new ArgumentException(
+                    "O valor da transação deve ser maior que zero.");
+            }
+
             MetaFinanceira? meta =
                 metaFinanceiraRepository.ConsultarMeta(metaFinanceiraId);
 

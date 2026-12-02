@@ -1,5 +1,5 @@
 ﻿
-using GerenciadorMetasFinanceiras.Core.Entities;
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 
 namespace GerenciadorMetasFinanceiras.Core.Interfaces
 {

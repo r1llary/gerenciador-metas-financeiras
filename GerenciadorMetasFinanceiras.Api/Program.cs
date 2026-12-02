@@ -3,6 +3,7 @@ using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Infra.Repositories;
 using GerenciadorMetasFinanceiras.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using GerenciadorMetasFinanceiras.Core.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,7 @@ builder.Services.AddDbContext<GerenciadorMetasFinanceirasContext>(options =>
         builder.Configuration.GetConnectionString("ConexaoSQLite")));
 
 var app = builder.Build();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

@@ -1,7 +1,7 @@
 ﻿
 namespace GerenciadorMetasFinanceiras.Core.Models.Requests
 {
-    public class AtualizacaoParcialMetaFinanceiraRequest
+    public class AtualizarMetaFinanceiraParcialRequest
     {
         public string? Nome { get; set; }
         public decimal? ValorObjetivo { get; set; }

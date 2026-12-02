@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Models.Responses;
 using GerenciadorMetasFinanceiras.Core.Services;
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
@@ -20,51 +21,37 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [HttpGet]
         public IActionResult ListarTransacoes(long metaFinanceiraId)
         {
-            try
-            {
-                List<TransacaoResponse> respostas =
-                    service.ListarTransacoesPorMeta(metaFinanceiraId)
-                        .Select(ConverterParaResposta)
-                        .ToList();
+            List<TransacaoResponse> respostas =
+                service.ListarTransacoesPorMeta(metaFinanceiraId)
+                    .Select(ConverterParaResposta)
+                    .ToList();
 
-                return Ok(respostas);
-            }
-            catch (KeyNotFoundException ex)
+            return Ok(new
             {
-                return NotFound(ex.Message);
-            }
+                message = "Transações listadas com sucesso.",
+                dados = respostas
+            });
         }
 
         [HttpPost]
         public IActionResult RegistrarTransacao(
             long metaFinanceiraId,
-            CadastroTransacaoRequest cadastro)
+            RegistrarTransacaoRequest cadastro)
         {
-            try
-            {
-                Transacao transacao = service.RegistrarTransacao(
-                    metaFinanceiraId,
-                    cadastro.Tipo,
-                    cadastro.Valor
-                );
+            Transacao transacao = service.RegistrarTransacao(
+                metaFinanceiraId,
+                cadastro.Tipo,
+                cadastro.Valor
+            );
 
-                return StatusCode(
-                    StatusCodes.Status201Created,
-                    ConverterParaResposta(transacao)
-                );
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(ex.Message);
-            }
+            return StatusCode(
+                StatusCodes.Status201Created,
+                new
+                {
+                    message = "Transação registrada com sucesso.",
+                    dados = ConverterParaResposta(transacao)
+                }
+            );
         }
 
         private TransacaoResponse ConverterParaResposta(Transacao transacao)

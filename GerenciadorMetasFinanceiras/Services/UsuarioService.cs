@@ -1,4 +1,5 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 
 namespace GerenciadorMetasFinanceiras.Core.Services
@@ -26,8 +27,23 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             return usuarioRepository.ConsultarUsuario(id);
         }
 
+        private static void ValidarNomeEEmail(string nome, string email)
+        {
+            if (string.IsNullOrWhiteSpace(nome))
+            {
+                throw new ArgumentException("O nome do usuário é obrigatório.");
+            }
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                throw new ArgumentException("O e-mail do usuário é obrigatório.");
+            }
+        }
+
         public Usuario CadastrarUsuario(string nome, string email)
         {
+            ValidarNomeEEmail(nome, email);
+
             Usuario? usuarioExistente =
                 usuarioRepository.ConsultarUsuarioPorEmail(email);
 
@@ -52,6 +68,8 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             {
                 return null;
             }
+
+            ValidarNomeEEmail(nome, email);
 
             Usuario? usuarioComEmail =
                 usuarioRepository.ConsultarUsuarioPorEmail(email);

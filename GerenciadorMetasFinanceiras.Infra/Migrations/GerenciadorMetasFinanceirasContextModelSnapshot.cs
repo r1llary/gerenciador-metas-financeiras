@@ -17,7 +17,7 @@ namespace GerenciadorMetasFinanceiras.Infra.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
-            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Entities.MetaFinanceira", b =>
+            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Domain.Entities.MetaFinanceira", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -40,7 +40,7 @@ namespace GerenciadorMetasFinanceiras.Infra.Migrations
                     b.ToTable("MetasFinanceiras");
                 });
 
-            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Entities.Transacao", b =>
+            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Domain.Entities.Transacao", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -65,11 +65,20 @@ namespace GerenciadorMetasFinanceiras.Infra.Migrations
                     b.ToTable("Transacoes");
                 });
 
-            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Entities.Usuario", b =>
+            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Domain.Entities.Usuario", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("DataAlteracao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -84,18 +93,18 @@ namespace GerenciadorMetasFinanceiras.Infra.Migrations
                     b.ToTable("Usuarios");
                 });
 
-            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Entities.MetaFinanceira", b =>
+            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Domain.Entities.MetaFinanceira", b =>
                 {
-                    b.HasOne("GerenciadorMetasFinanceiras.Core.Entities.Usuario", null)
+                    b.HasOne("GerenciadorMetasFinanceiras.Core.Domain.Entities.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Entities.Transacao", b =>
+            modelBuilder.Entity("GerenciadorMetasFinanceiras.Core.Domain.Entities.Transacao", b =>
                 {
-                    b.HasOne("GerenciadorMetasFinanceiras.Core.Entities.MetaFinanceira", null)
+                    b.HasOne("GerenciadorMetasFinanceiras.Core.Domain.Entities.MetaFinanceira", null)
                         .WithMany()
                         .HasForeignKey("MetaFinanceiraId")
                         .OnDelete(DeleteBehavior.Restrict)

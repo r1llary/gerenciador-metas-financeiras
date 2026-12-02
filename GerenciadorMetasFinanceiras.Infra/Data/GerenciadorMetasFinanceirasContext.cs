@@ -1,5 +1,7 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace GerenciadorMetasFinanceiras.Infra.Data
 {
@@ -20,6 +22,22 @@ namespace GerenciadorMetasFinanceiras.Infra.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            var conversorDataUtc = new ValueConverter<DateTime, DateTime>(
+                data => data,
+                data => DateTime.SpecifyKind(data, DateTimeKind.Utc));
+
+            modelBuilder.Entity<Usuario>()
+                .Property(usuario => usuario.DataCriacao)
+                .HasConversion(conversorDataUtc);
+
+            modelBuilder.Entity<Usuario>()
+                .Property(usuario => usuario.DataAlteracao)
+                .HasConversion(conversorDataUtc);
+
+            modelBuilder.Entity<Transacao>()
+                .Property(transacao => transacao.Data)
+                .HasConversion(conversorDataUtc);
 
             modelBuilder.Entity<MetaFinanceira>()
                 .HasOne<Usuario>()

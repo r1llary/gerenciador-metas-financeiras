@@ -1,7 +1,7 @@
 ﻿
 using GerenciadorMetasFinanceiras.Core.Enums;
 
-namespace GerenciadorMetasFinanceiras.Core.Entities
+namespace GerenciadorMetasFinanceiras.Core.Domain.Entities
 {
     public class Transacao
     {
@@ -13,21 +13,6 @@ namespace GerenciadorMetasFinanceiras.Core.Entities
 
         public Transacao(long metaFinanceiraId, TipoTransacao tipo, decimal valor)
         {
-            if (metaFinanceiraId <= 0)
-            {
-                throw new ArgumentException("A transação deve estar vinculada a uma meta financeira.");
-            }
-
-            if (!Enum.IsDefined(typeof(TipoTransacao), tipo))
-            {
-                throw new ArgumentException("O tipo de transação informado é inválido.");
-            }
-
-            if (valor <= 0)
-            {
-                throw new ArgumentException("O valor da transação deve ser maior que zero.");
-            }
-
             MetaFinanceiraId = metaFinanceiraId;
             Tipo = tipo;
             Valor = valor;

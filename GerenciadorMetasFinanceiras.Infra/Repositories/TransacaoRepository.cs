@@ -1,4 +1,4 @@
-﻿using GerenciadorMetasFinanceiras.Core.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Infra.Data;
 
