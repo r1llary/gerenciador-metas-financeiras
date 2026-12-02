@@ -105,6 +105,9 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             decimal valorObjetivo,
             long usuarioId)
         {
+            logger.LogDebug(
+                "Iniciando cadastro de meta financeira para o usuário {usuarioId}.", usuarioId);
+
             ValidarNomeEValor(nome, valorObjetivo);
 
             if (usuarioId <= 0)
@@ -127,7 +130,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 usuarioId
             );
 
+            logger.LogDebug( "Gravando meta financeira do usuário {UsuarioId} no banco de dados.",usuarioId);
+
             repository.CadastrarMeta(meta);
+
+            logger.LogInformation( "Meta financeira {MetaFinanceiraId} cadastrada para o usuário {UsuarioId}.", meta.Id, usuarioId);
 
             return meta;
         }
