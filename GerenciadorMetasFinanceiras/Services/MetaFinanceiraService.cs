@@ -12,7 +12,6 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         private readonly IMetaFinanceiraRepository repository;
         private readonly IUsuarioRepository usuarioRepository;
         private readonly ITransacaoRepository transacaoRepository;
-
         private readonly ILogger<MetaFinanceiraService> logger;
 
         public MetaFinanceiraService(
@@ -215,10 +214,14 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
         public bool ExcluirMeta(long id)
         {
+            logger.LogDebug("Iniciando exclusão da meta financeira {MetaFinanceiraId}.", id);
+
             MetaFinanceira? meta = repository.ConsultarMeta(id);
 
             if (meta == null)
             {
+                logger.LogWarning("Meta financeira {MetaFinanceiraId} não encontrada para exclusão.", id);
+                                                      
                 return false;
             }
 
@@ -231,7 +234,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                     "Não é possível excluir uma meta financeira que possui transações registradas.");
             }
 
+            logger.LogDebug("Excluindo meta financeira {MetaFinanceiraId} do banco de dados.", id);
+
             repository.ExcluirMeta(id);
+
+            logger.LogInformation("Meta financeira {MetaFinanceiraId} excluída com sucesso.", id);
 
             return true;
         }
