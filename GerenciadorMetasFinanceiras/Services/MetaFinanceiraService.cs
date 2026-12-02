@@ -46,7 +46,6 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
         public List<MetaFinanceira> ListarMetas()
         {
-
             logger.LogDebug("Consultando metas financeiras no banco de dados.");
 
             List<MetaFinanceira> metas = repository.ListarMetas();
@@ -59,7 +58,24 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
         public MetaFinanceira? ConsultarMeta(long id)
         {
-            return repository.ConsultarMeta(id);
+            logger.LogDebug(
+                "Consultando meta financeira {MetaFinanceiraId} no banco de dados.",
+                id);
+
+            MetaFinanceira? meta = repository.ConsultarMeta(id);
+
+            if (meta == null)
+            {
+                logger.LogWarning(
+                    "Meta financeira {MetaFinanceiraId} não encontrada.",
+                    id);
+
+                return null;
+            }
+
+            logger.LogInformation(
+                "Meta financeira {MetaFinanceiraId} consultada com sucesso.", id);
+            return meta;
         }
 
         public decimal CalcularValorEconomizado(long metaFinanceiraId)
