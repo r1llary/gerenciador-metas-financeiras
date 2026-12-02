@@ -176,10 +176,16 @@ namespace GerenciadorMetasFinanceiras.Core.Services
     string? nome,
     decimal? valorObjetivo)
         {
+            logger.LogDebug(
+                "Iniciando atualização parcial da meta financeira {MetaFinanceiraId}.",
+                id);
+
             MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
             if (metaExistente == null)
             {
+                logger.LogWarning(
+                    "Meta financeira {MetaFinanceiraId} não encontrada para atualização parcial.", id);
                 return null;
             }
 
@@ -198,7 +204,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 valorObjetivoAtualizado
             );
 
+            logger.LogDebug("Gravando atualização parcial da meta financeira {MetaFinanceiraId} no banco de dados.", id);
+
             repository.AtualizarMeta(metaExistente);
+
+            logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada paricalmente com sucesso.", id);
 
             return metaExistente;
         }
