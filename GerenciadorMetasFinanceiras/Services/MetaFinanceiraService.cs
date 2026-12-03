@@ -104,38 +104,37 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             decimal valorObjetivo,
             long usuarioId)
         {
-            logger.LogDebug(
-                "Iniciando cadastro de meta financeira para o usuário {usuarioId}.", usuarioId);
-
-            ValidarNomeEValor(nome, valorObjetivo);
-
-            if (usuarioId <= 0)
+            try
             {
-                throw new ArgumentException(
-                    "A meta deve estar vinculada a um usuário válido.");
+                logger.LogDebug("Iniciando cadastro de meta financeira para o usuário {UsuarioId}.", usuarioId);
+
+                ValidarNomeEValor(nome, valorObjetivo);
+
+                if (usuarioId <= 0){
+                    throw new ArgumentException( "A meta deve estar vinculada a um usuário válido.");
+                }
+
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId);
+
+                if (usuario == null){
+                    throw new ArgumentException( "O usuário informado não existe.");
+                }
+
+                MetaFinanceira meta = new MetaFinanceira(nome,valorObjetivo,usuarioId);
+
+                logger.LogDebug("Gravando meta financeira do usuário {UsuarioId} no banco de dados.", usuarioId);
+
+                repository.CadastrarMeta(meta);
+
+                logger.LogInformation("Meta financeira {MetaFinanceiraId} cadastrada para o usuário {UsuarioId}.", meta.Id, usuarioId);
+
+                return meta;
             }
+            catch (Exception ex){
 
-            Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId);
-
-            if (usuario == null)
-            {
-                throw new ArgumentException(
-                    "O usuário informado não existe.");
+                logger.LogError(ex, "Erro ao cadastrar meta financeira para o usuário {UsuarioId}: {MensagemErro}", usuarioId, ex.Message);
+                throw;
             }
-
-            MetaFinanceira meta = new MetaFinanceira(
-                nome,
-                valorObjetivo,
-                usuarioId
-            );
-
-            logger.LogDebug( "Gravando meta financeira do usuário {UsuarioId} no banco de dados.",usuarioId);
-
-            repository.CadastrarMeta(meta);
-
-            logger.LogInformation( "Meta financeira {MetaFinanceiraId} cadastrada para o usuário {UsuarioId}.", meta.Id, usuarioId);
-
-            return meta;
         }
 
         public MetaFinanceira? AtualizarMeta(
@@ -207,7 +206,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
             repository.AtualizarMeta(metaExistente);
 
-            logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada paricalmente com sucesso.", id);
+            logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada parcialmente com sucesso.", id);
 
             return metaExistente;
         }
