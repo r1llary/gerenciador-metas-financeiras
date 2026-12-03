@@ -1,0 +1,298 @@
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Services;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using Xunit;
+
+namespace GerenciadorMetasFinanceiras.Tests{
+    public class UsuarioServiceTeste{
+        private readonly Mock<IUsuarioRepository> repositorioMockado;
+        private readonly Mock<IMetaFinanceiraRepository> repositorioMetaFinanceiraMockado;
+        private readonly ILogger<UsuarioService> loggerNulo;
+        private readonly UsuarioService servico;
+
+        public UsuarioServiceTeste(){
+            repositorioMockado = new Mock<IUsuarioRepository>();
+            repositorioMetaFinanceiraMockado = new Mock<IMetaFinanceiraRepository>();
+            loggerNulo = NullLogger<UsuarioService>.Instance;
+            servico = new UsuarioService(repositorioMockado.Object, repositorioMetaFinanceiraMockado.Object, loggerNulo);
+        }
+
+        #region ListarUsuarios
+
+        [Fact]
+        public void ListarUsuarios_QuandoTemUsuarios_DeveRetornarLista(){
+            // Arrange
+            var usuariosEsperados = new List<Usuario>{
+                new Usuario("João", "joao@email.com"){ Id = 1 },
+                new Usuario("Maria", "maria@email.com"){ Id = 2 }
+            };
+            repositorioMockado.Setup(r => r.ListarUsuarios()).Returns(usuariosEsperados);
+
+            // Act
+            var resultado = servico.ListarUsuarios();
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal(2, resultado.Count);
+            Assert.Equal("João", resultado[0].Nome);
+            Assert.Equal("Maria", resultado[1].Nome);
+        }
+
+        [Fact]
+        public void ListarUsuarios_QuandoNaoTemUsuarios_DeveRetornarListaVazia(){
+            // Arrange
+            repositorioMockado.Setup(r => r.ListarUsuarios()).Returns(new List<Usuario>());
+
+            // Act
+            var resultado = servico.ListarUsuarios();
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Empty(resultado);
+        }
+
+        #endregion
+
+        #region ConsultarUsuario
+
+        [Fact]
+        public void ConsultarUsuario_QuandoUsuarioExiste_DeveRetornarUsuario(){
+            // Arrange
+            var usuarioEsperado = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioEsperado);
+
+            // Act
+            var resultado = servico.ConsultarUsuario(1);
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal(1, resultado.Id);
+            Assert.Equal("João", resultado.Nome);
+            Assert.Equal("joao@email.com", resultado.Email);
+        }
+
+        [Fact]
+        public void ConsultarUsuario_QuandoUsuarioNaoExiste_DeveRetornarNulo(){
+            // Arrange
+            repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.ConsultarUsuario(999);
+
+            // Assert
+            Assert.Null(resultado);
+        }
+
+        #endregion
+
+        #region CadastrarUsuario
+
+        [Fact]
+        public void CadastrarUsuario_ComDadosValidos_DeveCadastrarComSucesso(){
+            // Arrange
+            repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.CadastrarUsuario("João", "joao@email.com");
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal("João", resultado.Nome);
+            Assert.Equal("joao@email.com", resultado.Email);
+            repositorioMockado.Verify(r => r.CadastrarUsuario(It.IsAny<Usuario>()), Times.Once);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComNomeVazio_DeveLancarExcecao(){
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("", "joao@email.com"));
+            Assert.Equal("O nome do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComNomeApenasEspacos_DeveLancarExcecao(){
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("   ", "joao@email.com"));
+            Assert.Equal("O nome do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComEmailVazio_DeveLancarExcecao(){
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", ""));
+            Assert.Equal("O e-mail do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComEmailApenasEspacos_DeveLancarExcecao(){
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "   "));
+            Assert.Equal("O e-mail do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComEmailDuplicado_DeveLancarExcecao(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns(usuarioExistente);
+
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "joao@email.com"));
+            Assert.Equal("Já existe um usuário cadastrado com este e-mail.", excecao.Message);
+        }
+
+        #endregion
+
+        #region AtualizarUsuario
+
+        [Fact]
+        public void AtualizarUsuario_ComDadosValidos_DeveAtualizarComSucesso(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+            repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("novo@email.com")).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.AtualizarUsuario(1, "João Silva", "novo@email.com");
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal("João Silva", resultado.Nome);
+            Assert.Equal("novo@email.com", resultado.Email);
+            repositorioMockado.Verify(r => r.AtualizarUsuario(It.IsAny<Usuario>()), Times.Once);
+        }
+
+        [Fact]
+        public void AtualizarUsuario_ComUsuarioNaoExistente_DeveRetornarNulo(){
+            // Arrange
+            repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.AtualizarUsuario(999, "João", "joao@email.com");
+
+            // Assert
+            Assert.Null(resultado);
+        }
+
+        [Fact]
+        public void AtualizarUsuario_ComNomeInvalido_DeveLancarExcecao(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.AtualizarUsuario(1, "", "joao@email.com"));
+            Assert.Equal("O nome do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void AtualizarUsuario_ComEmailInvalido_DeveLancarExcecao(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.AtualizarUsuario(1, "João", "   "));
+            Assert.Equal("O e-mail do usuário é obrigatório.", excecao.Message);
+        }
+
+        [Fact]
+        public void AtualizarUsuario_ComEmailDuplicadoDeOutroUsuario_DeveLancarExcecao(){
+            // Arrange
+            var usuarioAtual = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioComEmailNovo = new Usuario("Maria", "maria@email.com"){ Id = 2 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioAtual);
+            repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("maria@email.com")).Returns(usuarioComEmailNovo);
+
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.AtualizarUsuario(1, "João", "maria@email.com"));
+            Assert.Equal("Já existe outro usuário cadastrado com este e-mail.", excecao.Message);
+        }
+
+        [Fact]
+        public void AtualizarUsuario_ComEmailIgualDoMesmoUsuario_DeveAtualizarComSucesso(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+            repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns(usuarioExistente);
+
+            // Act
+            var resultado = servico.AtualizarUsuario(1, "João Silva", "joao@email.com");
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal("João Silva", resultado.Nome);
+            Assert.Equal("joao@email.com", resultado.Email);
+            repositorioMockado.Verify(r => r.AtualizarUsuario(It.IsAny<Usuario>()), Times.Once);
+        }
+
+        #endregion
+
+        #region ExcluirUsuario
+
+        [Fact]
+        public void ExcluirUsuario_SemMetas_DeveExcluirComSucesso(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+            repositorioMetaFinanceiraMockado.Setup(r => r.ListarMetas()).Returns(new List<MetaFinanceira>());
+
+            // Act
+            var resultado = servico.ExcluirUsuario(1);
+
+            // Assert
+            Assert.True(resultado);
+            repositorioMockado.Verify(r => r.ExcluirUsuario(1), Times.Once);
+        }
+
+        [Fact]
+        public void ExcluirUsuario_ComMetas_DeveLancarExcecao(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var metas = new List<MetaFinanceira>{
+                new MetaFinanceira("Casa", 100000m, 1){ Id = 1 }
+            };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+            repositorioMetaFinanceiraMockado.Setup(r => r.ListarMetas()).Returns(metas);
+
+            // Act & Assert
+            var excecao = Assert.Throws<InvalidOperationException>(() => servico.ExcluirUsuario(1));
+            Assert.Equal("Não é possível excluir um usuário que possui metas financeiras.", excecao.Message);
+        }
+
+        [Fact]
+        public void ExcluirUsuario_ComUsuarioNaoExistente_DeveRetornarFalso(){
+            // Arrange
+            repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.ExcluirUsuario(999);
+
+            // Assert
+            Assert.False(resultado);
+        }
+
+        [Fact]
+        public void ExcluirUsuario_ComMetasDeOutroUsuario_DeveExcluirComSucesso(){
+            // Arrange
+            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var metasDeOutroUsuario = new List<MetaFinanceira>{
+                new MetaFinanceira("Casa", 100000m, 2){ Id = 1 }
+            };
+            repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
+            repositorioMetaFinanceiraMockado.Setup(r => r.ListarMetas()).Returns(metasDeOutroUsuario);
+
+            // Act
+            var resultado = servico.ExcluirUsuario(1);
+
+            // Assert
+            Assert.True(resultado);
+            repositorioMockado.Verify(r => r.ExcluirUsuario(1), Times.Once);
+        }
+
+        #endregion
+    }
+}
