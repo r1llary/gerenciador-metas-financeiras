@@ -1,114 +1,164 @@
-﻿
-using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using Microsoft.Extensions.Logging;
+
 
 namespace GerenciadorMetasFinanceiras.Core.Services
 {
-    public class UsuarioService
-    {
+    public class UsuarioService{
         private readonly IUsuarioRepository usuarioRepository;
         private readonly IMetaFinanceiraRepository metaFinanceiraRepository;
+        private readonly ILogger<UsuarioService> logger;
 
-        public UsuarioService(
-            IUsuarioRepository usuarioRepository,
-            IMetaFinanceiraRepository metaFinanceiraRepository)
-        {
+        public UsuarioService(IUsuarioRepository usuarioRepository, IMetaFinanceiraRepository metaFinanceiraRepository, ILogger<UsuarioService> logger){
             this.usuarioRepository = usuarioRepository;
             this.metaFinanceiraRepository = metaFinanceiraRepository;
+            this.logger = logger;
         }
 
-        public List<Usuario> ListarUsuarios()
-        {
-            return usuarioRepository.ListarUsuarios();
-        }
-
-        public Usuario? ConsultarUsuario(long id)
-        {
-            return usuarioRepository.ConsultarUsuario(id);
-        }
-
-        private static void ValidarNomeEEmail(string nome, string email)
-        {
-            if (string.IsNullOrWhiteSpace(nome))
-            {
+        private static void ValidarNomeEEmail(string nome, string email){
+            if (string.IsNullOrWhiteSpace(nome)){
                 throw new ArgumentException("O nome do usuário é obrigatório.");
             }
 
-            if (string.IsNullOrWhiteSpace(email))
-            {
+            if (string.IsNullOrWhiteSpace(email)){
                 throw new ArgumentException("O e-mail do usuário é obrigatório.");
             }
         }
 
-        public Usuario CadastrarUsuario(string nome, string email)
-        {
-            ValidarNomeEEmail(nome, email);
+        public List<Usuario> ListarUsuarios(){
+            try{
+                logger.LogDebug("Consultando usuários no banco de dados.");
 
-            Usuario? usuarioExistente =
-                usuarioRepository.ConsultarUsuarioPorEmail(email);
+                List<Usuario> usuarios = usuarioRepository.ListarUsuarios();
 
-            if (usuarioExistente != null)
-            {
-                throw new ArgumentException(
-                    "Já existe um usuário cadastrado com este e-mail.");
+                logger.LogInformation("Consulta de usuários concluída. {Quantidade} registros retornados.", usuarios.Count);
+
+                return usuarios;
             }
-
-            Usuario usuario = new Usuario(nome, email);
-
-            usuarioRepository.CadastrarUsuario(usuario);
-
-            return usuario;
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao listar usuários: {MensagemErro}", ex.Message);
+                throw;
+            }
         }
 
-        public Usuario? AtualizarUsuario(long id, string nome, string email)
-        {
-            Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
+        public Usuario? ConsultarUsuario(long id){
+            try{
+                logger.LogDebug("Consultando usuário {UsuarioId} no banco de dados.", id);
 
-            if (usuario == null)
-            {
-                return null;
-            }
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
 
-            ValidarNomeEEmail(nome, email);
+                if (usuario == null){
+                    logger.LogWarning("Usuário {UsuarioId} não encontrado.", id);
 
-            Usuario? usuarioComEmail =
-                usuarioRepository.ConsultarUsuarioPorEmail(email);
-
-            if (usuarioComEmail != null && usuarioComEmail.Id != id)
-            {
-                throw new ArgumentException(
-                    "Já existe outro usuário cadastrado com este e-mail.");
-            }
-
-            usuario.AtualizarNome(nome);
-            usuario.AtualizarEmail(email);
-
-            usuarioRepository.AtualizarUsuario(usuario);
-
-            return usuario;
-        }
-
-        public bool ExcluirUsuario(long id)
-        {
-            Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
-
-            if (usuario == null)
-            {
-                return false;
-            }
-
-            foreach (MetaFinanceira meta in metaFinanceiraRepository.ListarMetas())
-            {
-                if (meta.UsuarioId == id)
-                {
-                    throw new InvalidOperationException(
-                        "Não é possível excluir um usuário que possui metas financeiras.");
+                    return null;
                 }
+
+                logger.LogInformation("Usuário {UsuarioId} consultado com sucesso.", id);
+
+                return usuario;
             }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao consultar usuário {UsuarioId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
+        }
 
-            usuarioRepository.ExcluirUsuario(id);
+        public Usuario CadastrarUsuario(string nome, string email){
+            try{
+                logger.LogDebug("Iniciando cadastro de usuário.");
 
-            return true;
+                ValidarNomeEEmail(nome, email);
+
+                Usuario? usuarioExistente = usuarioRepository.ConsultarUsuarioPorEmail(email);
+
+                if (usuarioExistente != null){
+                    throw new ArgumentException("Já existe um usuário cadastrado com este e-mail.");
+                }
+
+                Usuario usuario = new Usuario(nome, email);
+
+                logger.LogDebug("Gravando novo usuário no banco de dados.");
+
+                usuarioRepository.CadastrarUsuario(usuario);
+
+                logger.LogInformation("Usuário {UsuarioId} cadastrado com sucesso.", usuario.Id);
+
+                return usuario;
+            }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao cadastrar usuário: {MensagemErro}", ex.Message);
+                throw;
+            }
+        }
+
+        public Usuario? AtualizarUsuario(long id, string nome, string email){
+            try{
+                logger.LogDebug("Iniciando atualização do usuário {UsuarioId}.", id);
+
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
+
+                if (usuario == null){
+                    logger.LogWarning("Usuário {UsuarioId} não encontrado para atualização.", id);
+
+                    return null;
+                }
+
+                ValidarNomeEEmail(nome, email);
+
+                Usuario? usuarioComEmail = usuarioRepository.ConsultarUsuarioPorEmail(email);
+
+                if (usuarioComEmail != null && usuarioComEmail.Id != id){
+                    throw new ArgumentException("Já existe outro usuário cadastrado com este e-mail.");
+                }
+
+                usuario.AtualizarNome(nome);
+                usuario.AtualizarEmail(email);
+
+                logger.LogDebug("Gravando atualização do usuário {UsuarioId} no banco de dados.", id);
+
+                usuarioRepository.AtualizarUsuario(usuario);
+
+                logger.LogInformation("Usuário {UsuarioId} atualizado com sucesso.", id);
+
+                return usuario;
+            }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao atualizar usuário {UsuarioId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
+        }
+
+        public bool ExcluirUsuario(long id){
+            try{
+                logger.LogDebug("Iniciando exclusão do usuário {UsuarioId}.", id);
+
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
+
+                if (usuario == null){
+                    logger.LogWarning("Usuário {UsuarioId} não encontrado para exclusão.", id);
+
+                    return false;
+                }
+
+                foreach (MetaFinanceira meta in metaFinanceiraRepository.ListarMetas()){
+                    if (meta.UsuarioId == id){
+                        throw new InvalidOperationException("Não é possível excluir um usuário que possui metas financeiras.");
+                    }
+                }
+
+                logger.LogDebug("Excluindo usuário {UsuarioId} do banco de dados.", id);
+
+                usuarioRepository.ExcluirUsuario(id);
+
+                logger.LogInformation("Usuário {UsuarioId} excluído com sucesso.", id);
+
+                return true;
+            }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao excluir usuário {UsuarioId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
         }
     }
 }
