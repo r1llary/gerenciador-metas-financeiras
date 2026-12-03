@@ -29,7 +29,7 @@ builder.Services.AddDbContext<GerenciadorMetasFinanceirasContext>(options =>
 
 builder.Logging.AddSimpleConsole(opcoes =>
 {
-    opcoes.TimestampFormat = "dd/MM/yyyy HH:mm:ss";
+    opcoes.TimestampFormat = "dd/MM/yyyy HH:mm:ss ";
 });
 
 var app = builder.Build();
