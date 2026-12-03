@@ -1,7 +1,8 @@
-﻿
-using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using Microsoft.Extensions.Logging;
+
 
 namespace GerenciadorMetasFinanceiras.Core.Services
 {
@@ -10,84 +11,81 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         private readonly ITransacaoRepository transacaoRepository;
         private readonly IMetaFinanceiraRepository metaFinanceiraRepository;
         private readonly MetaFinanceiraService metaFinanceiraService;
+        private readonly ILogger<TransacaoService> logger;
 
-        public TransacaoService(
-            ITransacaoRepository transacaoRepository,
-            IMetaFinanceiraRepository metaFinanceiraRepository,
-            MetaFinanceiraService metaFinanceiraService)
-        {
+        public TransacaoService(ITransacaoRepository transacaoRepository, IMetaFinanceiraRepository metaFinanceiraRepository, MetaFinanceiraService metaFinanceiraService, ILogger<TransacaoService> logger){
             this.transacaoRepository = transacaoRepository;
             this.metaFinanceiraRepository = metaFinanceiraRepository;
             this.metaFinanceiraService = metaFinanceiraService;
+            this.logger = logger;
         }
 
-        public List<Transacao> ListarTransacoesPorMeta(long metaFinanceiraId)
-        {
-            MetaFinanceira? meta =
-                metaFinanceiraRepository.ConsultarMeta(metaFinanceiraId);
+        public List<Transacao> ListarTransacoesPorMeta(long metaFinanceiraId){
+            try{
+                logger.LogDebug("Consultando transações da meta financeira {MetaFinanceiraId}.", metaFinanceiraId);
 
-            if (meta == null)
-            {
-                throw new KeyNotFoundException(
-                    "Meta financeira não encontrada.");
-            }
+                MetaFinanceira? meta = metaFinanceiraRepository.ConsultarMeta(metaFinanceiraId);
 
-            return transacaoRepository.ListarTransacoesPorMeta(metaFinanceiraId);
-        }
-
-        public Transacao RegistrarTransacao(
-            long metaFinanceiraId,
-            TipoTransacao tipo,
-            decimal valor)
-        {
-            if (metaFinanceiraId <= 0)
-            {
-                throw new ArgumentException(
-                    "A transação deve estar vinculada a uma meta financeira.");
-            }
-
-            if (!Enum.IsDefined(typeof(TipoTransacao), tipo))
-            {
-                throw new ArgumentException(
-                    "O tipo de transação informado é inválido.");
-            }
-
-            if (valor <= 0)
-            {
-                throw new ArgumentException(
-                    "O valor da transação deve ser maior que zero.");
-            }
-
-            MetaFinanceira? meta =
-                metaFinanceiraRepository.ConsultarMeta(metaFinanceiraId);
-
-            if (meta == null)
-            {
-                throw new KeyNotFoundException(
-                    "Meta financeira não encontrada.");
-            }
-
-            if (tipo == TipoTransacao.Retirada)
-            {
-                decimal saldoAtual =
-                    metaFinanceiraService.CalcularValorEconomizado(metaFinanceiraId);
-
-                if (valor > saldoAtual)
-                {
-                    throw new InvalidOperationException(
-                        "O valor da retirada não pode ser maior que o saldo disponível.");
+                if (meta == null){
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
                 }
+
+                List<Transacao> transacoes = transacaoRepository.ListarTransacoesPorMeta(metaFinanceiraId);
+
+                logger.LogInformation("Consulta de transações da meta financeira {MetaFinanceiraId} concluída. {Quantidade} registros retornados.", metaFinanceiraId, transacoes.Count);
+
+                return transacoes;
             }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao listar transações da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
+                throw;
+            }
+        }
 
-            Transacao transacao = new Transacao(
-                metaFinanceiraId,
-                tipo,
-                valor
-            );
+        public Transacao RegistrarTransacao(long metaFinanceiraId, TipoTransacao tipo, decimal valor){
+            try{
+                logger.LogDebug("Iniciando registro de transação do tipo {TipoTransacao} na meta financeira {MetaFinanceiraId}.", tipo, metaFinanceiraId);
 
-            transacaoRepository.CadastrarTransacao(transacao);
+                if (metaFinanceiraId <= 0){
+                    throw new ArgumentException("A transação deve estar vinculada a uma meta financeira.");
+                }
 
-            return transacao;
+                if (!Enum.IsDefined(typeof(TipoTransacao), tipo)){
+                    throw new ArgumentException("O tipo de transação informado é inválido.");
+                }
+
+                if (valor <= 0){
+                    throw new ArgumentException("O valor da transação deve ser maior que zero.");
+                }
+
+                MetaFinanceira? meta = metaFinanceiraRepository.ConsultarMeta(metaFinanceiraId);
+
+                if (meta == null){
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
+                }
+
+                if (tipo == TipoTransacao.Retirada){
+                    decimal saldoAtual = metaFinanceiraService.CalcularValorEconomizado(metaFinanceiraId);
+
+                    if (valor > saldoAtual){
+                        throw new InvalidOperationException("O valor da retirada não pode ser maior que o saldo disponível.");
+                    }
+                }
+
+                Transacao transacao = new Transacao(metaFinanceiraId, tipo, valor);
+
+                logger.LogDebug("Gravando transação na meta financeira {MetaFinanceiraId} no banco de dados.", metaFinanceiraId);
+
+                transacaoRepository.CadastrarTransacao(transacao);
+
+                logger.LogInformation("Transação {TransacaoId} do tipo {TipoTransacao} registrada na meta financeira {MetaFinanceiraId}.", transacao.Id, tipo, metaFinanceiraId);
+
+                return transacao;
+            }
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao registrar transação na meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
+                throw;
+            }
         }
     }
 }
