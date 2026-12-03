@@ -14,98 +14,80 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         private readonly ITransacaoRepository transacaoRepository;
         private readonly ILogger<MetaFinanceiraService> logger;
 
-        public MetaFinanceiraService(
-            IMetaFinanceiraRepository repository,
-            IUsuarioRepository usuarioRepository,
-            ITransacaoRepository transacaoRepository,
-            ILogger<MetaFinanceiraService> logger)
-        {
+        public MetaFinanceiraService(IMetaFinanceiraRepository repository,IUsuarioRepository usuarioRepository,ITransacaoRepository transacaoRepository,ILogger<MetaFinanceiraService> logger){
             this.repository = repository;
             this.usuarioRepository = usuarioRepository;
             this.transacaoRepository = transacaoRepository;
             this.logger = logger;
         }
 
-        private static void ValidarNomeEValor(
-            string nome,
-            decimal valorObjetivo)
-        {
-            if (string.IsNullOrWhiteSpace(nome))
-            {
-                throw new ArgumentException(
-                    "A meta precisa ter um nome e não pode conter apenas espaços.");
+        private static void ValidarNomeEValor(string nome,decimal valorObjetivo){
+            if (string.IsNullOrWhiteSpace(nome)){
+                throw new ArgumentException( "A meta precisa ter um nome e não pode conter apenas espaços.");
             }
 
-            if (valorObjetivo <= 0)
-            {
-                throw new ArgumentException(
-                    "O valor da meta deve ser maior que zero.");
+            if (valorObjetivo <= 0){
+                throw new ArgumentException( "O valor da meta deve ser maior que zero.");
             }
         }
 
-        public List<MetaFinanceira> ListarMetas()
-        {
-            logger.LogDebug("Consultando metas financeiras no banco de dados.");
+        public List<MetaFinanceira> ListarMetas(){
+            try{
+                logger.LogDebug("Consultando metas financeiras no banco de dados.");
 
-            List<MetaFinanceira> metas = repository.ListarMetas();
+                List<MetaFinanceira> metas = repository.ListarMetas();
 
-            logger.LogInformation(
-                "Consulta de metas financeiras concluída. {Quantidade} registros retornados.", metas.Count);
-                                    
-            return metas;
-        }
+                logger.LogInformation( "Consulta de metas financeiras concluída. {Quantidade} registros retornados.", metas.Count);
 
-        public MetaFinanceira? ConsultarMeta(long id)
-        {
-            logger.LogDebug(
-                "Consultando meta financeira {MetaFinanceiraId} no banco de dados.",
-                id);
-
-            MetaFinanceira? meta = repository.ConsultarMeta(id);
-
-            if (meta == null)
-            {
-                logger.LogWarning(
-                    "Meta financeira {MetaFinanceiraId} não encontrada.",
-                    id);
-
-                return null;
+                return metas;
             }
-
-            logger.LogInformation(
-                "Meta financeira {MetaFinanceiraId} consultada com sucesso.", id);
-            return meta;
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao listar metas financeiras: {MensagemErro}", ex.Message);
+                throw;
+            }
         }
 
-        public decimal CalcularValorEconomizado(long metaFinanceiraId)
-        {
-            List<Transacao> transacoes =
-                transacaoRepository.ListarTransacoesPorMeta(metaFinanceiraId);
+        public MetaFinanceira? ConsultarMeta(long id){
+            try{
+                logger.LogDebug( "Consultando meta financeira {MetaFinanceiraId} no banco de dados.",id);
+
+                MetaFinanceira? meta = repository.ConsultarMeta(id);
+
+                if (meta == null){
+                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada.",id);
+
+                    return null;
+                }
+
+                logger.LogInformation( "Meta financeira {MetaFinanceiraId} consultada com sucesso.", id);
+
+                return meta;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao consultar meta financeira {MetaFinanceiraId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
+        }
+
+        public decimal CalcularValorEconomizado(long metaFinanceiraId){
+            List<Transacao> transacoes = transacaoRepository.ListarTransacoesPorMeta(metaFinanceiraId);
 
             decimal saldo = 0m;
 
-            foreach (Transacao transacao in transacoes)
-            {
-                if (transacao.Tipo == TipoTransacao.Deposito)
-                {
+            foreach (Transacao transacao in transacoes){
+                if (transacao.Tipo == TipoTransacao.Deposito){
                     saldo += transacao.Valor;
                 }
-                else if (transacao.Tipo == TipoTransacao.Retirada)
-                {
+                else if (transacao.Tipo == TipoTransacao.Retirada){
                     saldo -= transacao.Valor;
                 }
             }
-
             return saldo;
         }
 
-        public MetaFinanceira CadastrarMeta(
-            string nome,
-            decimal valorObjetivo,
-            long usuarioId)
-        {
-            try
-            {
+        public MetaFinanceira CadastrarMeta(string nome,decimal valorObjetivo,long usuarioId){
+            try{
                 logger.LogDebug("Iniciando cadastro de meta financeira para o usuário {UsuarioId}.", usuarioId);
 
                 ValidarNomeEValor(nome, valorObjetivo);
@@ -137,109 +119,100 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public MetaFinanceira? AtualizarMeta(
-    long id,
-    string nome,
-    decimal valorObjetivo)
-        {
-            logger.LogDebug(
-                "Iniciando atualização da meta financeira {MetaFinanceiraId}.",
-                id);
+        public MetaFinanceira? AtualizarMeta(long id,string nome,decimal valorObjetivo){
+            try{
+                logger.LogDebug( "Iniciando atualização da meta financeira {MetaFinanceiraId}.",id);
 
-            MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
+                MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
-            if (metaExistente == null)
-            {
-                logger.LogWarning(
-                    "Meta financeira {MetaFinanceiraId} não encontrada para atualização.", id);
+                if (metaExistente == null){
+                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada para atualização.", id);
 
-                return null;
+                    return null;
+                }
+
+                ValidarNomeEValor(nome, valorObjetivo);
+
+                metaExistente.AtualizarDados(nome, valorObjetivo);
+
+                logger.LogDebug("Gravando atualização da meta financeira {MetaFinanceiraId} no banco de dados.", id);
+
+                repository.AtualizarMeta(metaExistente);
+
+                logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada com sucesso.", id);
+
+                return metaExistente;
             }
-
-            ValidarNomeEValor(nome, valorObjetivo);
-
-            metaExistente.AtualizarDados(nome, valorObjetivo);
-
-            logger.LogDebug("Gravando atualização da meta financeira {MetaFinanceiraId} no banco de dados.", id);
-            
-            repository.AtualizarMeta(metaExistente);
-
-            logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada com sucesso.", id);
-
-            return metaExistente;
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao atualizar meta financeira {MetaFinanceiraId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
         }
 
-        public MetaFinanceira? AtualizarMetaParcial(
-    long id,
-    string? nome,
-    decimal? valorObjetivo)
-        {
-            logger.LogDebug(
-                "Iniciando atualização parcial da meta financeira {MetaFinanceiraId}.",
-                id);
+        public MetaFinanceira? AtualizarMetaParcial(long id,string? nome,decimal? valorObjetivo){
+            try{
+                logger.LogDebug( "Iniciando atualização parcial da meta financeira {MetaFinanceiraId}.",id);
 
-            MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
+                MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
-            if (metaExistente == null)
-            {
-                logger.LogWarning(
-                    "Meta financeira {MetaFinanceiraId} não encontrada para atualização parcial.", id);
-                return null;
+                if (metaExistente == null){
+                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada para atualização parcial.", id);
+                    return null;
+                }
+
+                string nomeAtualizado = nome ?? metaExistente.Nome;
+
+                decimal valorObjetivoAtualizado = valorObjetivo ?? metaExistente.ValorObjetivo;
+
+                ValidarNomeEValor(nomeAtualizado,valorObjetivoAtualizado);
+
+                metaExistente.AtualizarDados(nomeAtualizado,valorObjetivoAtualizado);
+
+                logger.LogDebug("Gravando atualização parcial da meta financeira {MetaFinanceiraId} no banco de dados.", id);
+
+                repository.AtualizarMeta(metaExistente);
+
+                logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada parcialmente com sucesso.", id);
+
+                return metaExistente;
             }
-
-            string nomeAtualizado = nome ?? metaExistente.Nome;
-
-            decimal valorObjetivoAtualizado =
-                valorObjetivo ?? metaExistente.ValorObjetivo;
-
-            ValidarNomeEValor(
-                nomeAtualizado,
-                valorObjetivoAtualizado
-            );
-
-            metaExistente.AtualizarDados(
-                nomeAtualizado,
-                valorObjetivoAtualizado
-            );
-
-            logger.LogDebug("Gravando atualização parcial da meta financeira {MetaFinanceiraId} no banco de dados.", id);
-
-            repository.AtualizarMeta(metaExistente);
-
-            logger.LogInformation("Meta financeira {MetaFinanceiraId} atualizada parcialmente com sucesso.", id);
-
-            return metaExistente;
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao atualizar parcialmente meta financeira {MetaFinanceiraId}: {MensagemErro}", id, ex.Message);
+                throw;
+            }
         }
 
-        public bool ExcluirMeta(long id)
-        {
-            logger.LogDebug("Iniciando exclusão da meta financeira {MetaFinanceiraId}.", id);
+        public bool ExcluirMeta(long id){
+            try{
 
-            MetaFinanceira? meta = repository.ConsultarMeta(id);
+                logger.LogDebug("Iniciando exclusão da meta financeira {MetaFinanceiraId}.", id);
 
-            if (meta == null)
-            {
-                logger.LogWarning("Meta financeira {MetaFinanceiraId} não encontrada para exclusão.", id);
-                                                      
-                return false;
+                MetaFinanceira? meta = repository.ConsultarMeta(id);
+
+                if (meta == null){
+                    logger.LogWarning("Meta financeira {MetaFinanceiraId} não encontrada para exclusão.", id);
+
+                    return false;
+                }
+
+                List<Transacao> transacoes = transacaoRepository.ListarTransacoesPorMeta(id);
+
+                if (transacoes.Count > 0){
+                    throw new InvalidOperationException("Não é possível excluir uma meta financeira que possui transações registradas.");
+                }
+
+                logger.LogDebug("Excluindo meta financeira {MetaFinanceiraId} do banco de dados.", id);
+
+                repository.ExcluirMeta(id);
+
+                logger.LogInformation("Meta financeira {MetaFinanceiraId} excluída com sucesso.", id);
+
+                return true;
             }
-
-            List<Transacao> transacoes =
-                transacaoRepository.ListarTransacoesPorMeta(id);
-
-            if (transacoes.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    "Não é possível excluir uma meta financeira que possui transações registradas.");
+            catch (Exception ex){
+                logger.LogError(ex, "Erro ao excluir meta financeira {MetaFinanceiraId}: {MensagemErro}", id, ex.Message);
+                throw;
             }
-
-            logger.LogDebug("Excluindo meta financeira {MetaFinanceiraId} do banco de dados.", id);
-
-            repository.ExcluirMeta(id);
-
-            logger.LogInformation("Meta financeira {MetaFinanceiraId} excluída com sucesso.", id);
-
-            return true;
         }
     }
 }
