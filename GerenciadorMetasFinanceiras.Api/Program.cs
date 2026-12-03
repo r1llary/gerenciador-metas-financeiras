@@ -27,6 +27,11 @@ builder.Services.AddDbContext<GerenciadorMetasFinanceirasContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("ConexaoSQLite")));
 
+builder.Logging.AddSimpleConsole(opcoes =>
+{
+    opcoes.TimestampFormat = "dd/MM/yyyy HH:mm:ss";
+});
+
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
