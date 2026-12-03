@@ -9,55 +9,49 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
     [ApiController]
     [Route("api/metas/{metaFinanceiraId:long}/transacoes")]
-    public class TransacoesController : ControllerBase
-    {
+    public class TransacoesController : ControllerBase{
         private readonly TransacaoService service;
 
-        public TransacoesController(TransacaoService service)
-        {
+        public TransacoesController(TransacaoService service){
             this.service = service;
         }
 
         [HttpGet]
-        public IActionResult ListarTransacoes(long metaFinanceiraId)
-        {
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult ListarTransacoes(long metaFinanceiraId){
             List<TransacaoResponse> respostas =
                 service.ListarTransacoesPorMeta(metaFinanceiraId)
                     .Select(ConverterParaResposta)
                     .ToList();
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Transações listadas com sucesso.",
                 dados = respostas
             });
         }
 
         [HttpPost]
-        public IActionResult RegistrarTransacao(
-            long metaFinanceiraId,
-            RegistrarTransacaoRequest cadastro)
-        {
-            Transacao transacao = service.RegistrarTransacao(
-                metaFinanceiraId,
-                cadastro.Tipo,
-                cadastro.Valor
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+
+        public IActionResult RegistrarTransacao(long metaFinanceiraId,RegistrarTransacaoRequest cadastro){
+            Transacao transacao = service.RegistrarTransacao(metaFinanceiraId,cadastro.Tipo,cadastro.Valor
             );
 
             return StatusCode(
                 StatusCodes.Status201Created,
-                new
-                {
+                new{
                     message = "Transação registrada com sucesso.",
                     dados = ConverterParaResposta(transacao)
                 }
             );
         }
 
-        private TransacaoResponse ConverterParaResposta(Transacao transacao)
-        {
-            return new TransacaoResponse
-            {
+        private TransacaoResponse ConverterParaResposta(Transacao transacao){
+            return new TransacaoResponse{
                 Id = transacao.Id,
                 MetaFinanceiraId = transacao.MetaFinanceiraId,
                 Tipo = transacao.Tipo,

@@ -9,63 +9,56 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
     [ApiController]
     [Route("api/metas")]
-    public class MetasFinanceirasController : ControllerBase
-    {
+    public class MetasFinanceirasController : ControllerBase{
         private readonly MetaFinanceiraService service;
 
-        public MetasFinanceirasController(MetaFinanceiraService service)
-        {
+        public MetasFinanceirasController(MetaFinanceiraService service){
             this.service = service;
         }
 
         [HttpGet]
-        public IActionResult ListarMetas()
-        {
+        [ProducesResponseType(typeof(List<MetaFinanceiraResponse>), StatusCodes.Status200OK)]
+        public IActionResult ListarMetas(){
             List<MetaFinanceiraResponse> respostas = service.ListarMetas()
                 .Select(ConverterParaResposta)
                 .ToList();
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Metas financeiras listadas com sucesso.",
                 dados = respostas
             });
         }
 
         [HttpGet("{id}")]
-        public IActionResult ConsultarMeta(long id)
-        {
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult ConsultarMeta(long id){
             MetaFinanceira? meta = service.ConsultarMeta(id);
 
-            if (meta == null)
-            {
-                return NotFound(new
-                {
+            if (meta == null){
+                return NotFound(new{
                     message = "Meta financeira não encontrada."
                 });
             }
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Meta financeira consultada com sucesso.",
                 dados = ConverterParaResposta(meta)
             });
         }
 
         [HttpPost]
-        public IActionResult CadastrarMeta(CadastrarMetaFinanceiraRequest cadastro)
-        {
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public IActionResult CadastrarMeta(CadastrarMetaFinanceiraRequest cadastro){
             MetaFinanceira meta = service.CadastrarMeta(
                 cadastro.Nome,
                 cadastro.ValorObjetivo,
                 cadastro.UsuarioId
             );
 
-            return CreatedAtAction(
-                nameof(ConsultarMeta),
-                new { id = meta.Id },
-                new
-                {
+            return CreatedAtAction(nameof(ConsultarMeta), new { id = meta.Id },
+                new{
                     message = "Meta financeira cadastrada com sucesso.",
                     dados = ConverterParaResposta(meta)
                 }
@@ -73,78 +66,70 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult AtualizarMeta(
-            long id, AtualizarMetaFinanceiraRequest cadastro)
-        {
-            MetaFinanceira? meta = service.AtualizarMeta(
-                id,
-                cadastro.Nome,
-                cadastro.ValorObjetivo
-            );
+            long id, AtualizarMetaFinanceiraRequest cadastro){
+            MetaFinanceira? meta = service.AtualizarMeta(id,cadastro.Nome,cadastro.ValorObjetivo);
 
-            if (meta == null)
-            {
-                return NotFound(new
-                {
+            if (meta == null){
+                return NotFound(new{
                     message = "Meta financeira não encontrada."
                 });
             }
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Meta financeira atualizada com sucesso.",
                 dados = ConverterParaResposta(meta)
             });
         }
 
         [HttpPatch("{id}")]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult AtualizarMetaParcial(
-            long id, AtualizarMetaFinanceiraParcialRequest cadastro)
-        {
+            long id, AtualizarMetaFinanceiraParcialRequest cadastro){
             MetaFinanceira? meta = service.AtualizarMetaParcial(
                 id,
                 cadastro.Nome,
                 cadastro.ValorObjetivo
             );
 
-            if (meta == null)
-            {
+            if (meta == null){
                 return NotFound(new
                 {
                     message = "Meta financeira não encontrada."
                 });
             }
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Meta financeira atualizada com sucesso.",
                 dados = ConverterParaResposta(meta)
             });
         }
 
         [HttpDelete("{id}")]
-        public IActionResult ExcluirMeta(long id)
-        {
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public IActionResult ExcluirMeta(long id){
             bool excluida = service.ExcluirMeta(id);
 
-            if (!excluida)
-            {
-                return NotFound(new
-                {
+            if (!excluida){
+                return NotFound(new{
                     message = "Meta financeira não encontrada."
                 });
             }
 
-            return Ok(new
-            {
+            return Ok(new{
                 message = "Meta financeira excluída com sucesso."
             });
         }
 
-        private MetaFinanceiraResponse ConverterParaResposta(MetaFinanceira meta)
-        {
-            return new MetaFinanceiraResponse
-            {
+        private MetaFinanceiraResponse ConverterParaResposta(MetaFinanceira meta){
+            return new MetaFinanceiraResponse{
                 Id = meta.Id,
                 Nome = meta.Nome,
                 ValorObjetivo = meta.ValorObjetivo,
