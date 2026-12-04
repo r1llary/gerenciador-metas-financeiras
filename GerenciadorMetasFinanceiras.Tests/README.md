@@ -5,8 +5,8 @@
 Projeto de testes unitários completo e abrangente para o **GerenciadorMetasFinanceiras.Core**, com cobertura de todas as regras de negócio dos serviços principais. Utiliza **xUnit** como framework de testes e **Moq** para simulação de dependências (mocks).
 
 **Estatísticas:**
-- 🎯 **59 testes** implementados e passando
-- ✅ **100% de sucesso** (59 Passed, 0 Failed)
+- 🎯 **63 testes** implementados e passando
+- ✅ **100% de sucesso** (63 Passed, 0 Failed)
 - ⏱️ **Tempo de execução:** ~340ms
 - 📊 **Cobertura:** MetaFinanceiraService, UsuarioService, TransacaoService
 
@@ -631,15 +631,15 @@ Antes de usar o projeto, verifique:
 - [ ] Repositório clonado
 - [ ] `dotnet restore` executado
 - [ ] `dotnet build` compilou com sucesso
-- [ ] `dotnet test` rodou 59 testes com sucesso
-- [ ] Test Explorer mostra 59 testes
+- [ ] `dotnet test` rodou 63 testes com sucesso
+- [ ] Test Explorer mostra 63 testes
 
 ---
 
 ## 📝 Notas Finais
 
 ✅ **Projeto Completo**
-- 59 testes implementados e passando
+- 63 testes implementados e passando
 - Cobertura de todas as regras de negócio
 - Documentação abrangente
 - Estrutura profissional e mantível
