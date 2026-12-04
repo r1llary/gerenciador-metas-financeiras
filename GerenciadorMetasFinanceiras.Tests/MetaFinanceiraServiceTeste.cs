@@ -7,15 +7,18 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
-namespace GerenciadorMetasFinanceiras.Tests{
-    public class MetaFinanceiraServiceTeste{
+namespace GerenciadorMetasFinanceiras.Tests
+{
+    public class MetaFinanceiraServiceTeste
+    {
         private readonly Mock<IMetaFinanceiraRepository> repositorioMockado;
         private readonly Mock<IUsuarioRepository> repositorioUsuarioMockado;
         private readonly Mock<ITransacaoRepository> repositorioTransacaoMockado;
         private readonly ILogger<MetaFinanceiraService> loggerNulo;
         private readonly MetaFinanceiraService servico;
 
-        public MetaFinanceiraServiceTeste(){
+        public MetaFinanceiraServiceTeste()
+        {
             repositorioMockado = new Mock<IMetaFinanceiraRepository>();
             repositorioUsuarioMockado = new Mock<IUsuarioRepository>();
             repositorioTransacaoMockado = new Mock<ITransacaoRepository>();
@@ -26,7 +29,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ListarMetas
 
         [Fact]
-        public void ListarMetas_QuandoTemMetas_DeveRetornarLista(){
+        public void ListarMetas_QuandoTemMetas_DeveRetornarLista()
+        {
             // Arrange
             var metasEsperadas = new List<MetaFinanceira>{
                 new MetaFinanceira("Casa", 100000m, 1){ Id = 1 },
@@ -45,7 +49,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ListarMetas_QuandoNaoTemMetas_DeveRetornarListaVazia(){
+        public void ListarMetas_QuandoNaoTemMetas_DeveRetornarListaVazia()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ListarMetas()).Returns(new List<MetaFinanceira>());
 
@@ -62,9 +67,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ConsultarMeta
 
         [Fact]
-        public void ConsultarMeta_QuandoMetaExiste_DeveRetornarMeta(){
+        public void ConsultarMeta_QuandoMetaExiste_DeveRetornarMeta()
+        {
             // Arrange
-            var metaEsperada = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaEsperada = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaEsperada);
 
             // Act
@@ -78,7 +84,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ConsultarMeta_QuandoMetaNaoExiste_DeveRetornarNulo(){
+        public void ConsultarMeta_QuandoMetaNaoExiste_DeveRetornarNulo()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
@@ -94,7 +101,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region CalcularValorEconomizado
 
         [Fact]
-        public void CalcularValorEconomizado_ComDepositosERetiradas_DeveCalcularSaldoCorreto(){
+        public void CalcularValorEconomizado_ComDepositosERetiradas_DeveCalcularSaldoCorreto()
+        {
             // Arrange
             long metaId = 1;
             var transacoes = new List<Transacao>{
@@ -112,7 +120,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CalcularValorEconomizado_SemTransacoes_DeveRetornarZero(){
+        public void CalcularValorEconomizado_SemTransacoes_DeveRetornarZero()
+        {
             // Arrange
             long metaId = 1;
             repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(new List<Transacao>());
@@ -125,7 +134,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CalcularValorEconomizado_ApenasDepositos_DeveRetornarSomaDepositos(){
+        public void CalcularValorEconomizado_ApenasDepositos_DeveRetornarSomaDepositos()
+        {
             // Arrange
             long metaId = 1;
             var transacoes = new List<Transacao>{
@@ -146,9 +156,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region CadastrarMeta
 
         [Fact]
-        public void CadastrarMeta_ComDadosValidos_DeveCadastrarComSucesso(){
+        public void CadastrarMeta_ComDadosValidos_DeveCadastrarComSucesso()
+        {
             // Arrange
-            var usuario = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
 
             // Act
@@ -163,9 +174,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarMeta_ComNomeVazio_DeveLancarExcecao(){
+        public void CadastrarMeta_ComNomeVazio_DeveLancarExcecao()
+        {
             // Arrange
-            var usuario = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
 
             // Act & Assert
@@ -174,9 +186,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarMeta_ComNomeApenasEspacos_DeveLancarExcecao(){
+        public void CadastrarMeta_ComNomeApenasEspacos_DeveLancarExcecao()
+        {
             // Arrange
-            var usuario = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
 
             // Act & Assert
@@ -185,9 +198,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarMeta_ComValorZero_DeveLancarExcecao(){
+        public void CadastrarMeta_ComValorZero_DeveLancarExcecao()
+        {
             // Arrange
-            var usuario = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
 
             // Act & Assert
@@ -196,9 +210,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarMeta_ComValorNegativo_DeveLancarExcecao(){
+        public void CadastrarMeta_ComValorNegativo_DeveLancarExcecao()
+        {
             // Arrange
-            var usuario = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
 
             // Act & Assert
@@ -207,21 +222,24 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarMeta_ComUsuarioIdZero_DeveLancarExcecao(){
+        public void CadastrarMeta_ComUsuarioIdZero_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarMeta("Casa", 100000m, 0));
             Assert.Equal("A meta deve estar vinculada a um usuário válido.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarMeta_ComUsuarioIdNegativo_DeveLancarExcecao(){
+        public void CadastrarMeta_ComUsuarioIdNegativo_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarMeta("Casa", 100000m, -1));
             Assert.Equal("A meta deve estar vinculada a um usuário válido.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarMeta_ComUsuarioNaoExistente_DeveLancarExcecao(){
+        public void CadastrarMeta_ComUsuarioNaoExistente_DeveLancarExcecao()
+        {
             // Arrange
             repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
 
@@ -235,9 +253,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region AtualizarMeta
 
         [Fact]
-        public void AtualizarMeta_ComDadosValidos_DeveAtualizarComSucesso(){
+        public void AtualizarMeta_ComDadosValidos_DeveAtualizarComSucesso()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act
@@ -251,7 +270,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarMeta_ComMetaNaoExistente_DeveRetornarNulo(){
+        public void AtualizarMeta_ComMetaNaoExistente_DeveRetornarNulo()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
@@ -263,9 +283,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarMeta_ComNomeInvalido_DeveLancarExcecao(){
+        public void AtualizarMeta_ComNomeInvalido_DeveLancarExcecao()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act & Assert
@@ -274,9 +295,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarMeta_ComValorInvalido_DeveLancarExcecao(){
+        public void AtualizarMeta_ComValorInvalido_DeveLancarExcecao()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act & Assert
@@ -289,9 +311,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region AtualizarMetaParcial
 
         [Fact]
-        public void AtualizarMetaParcial_ApenasComNome_DeveAtualizarApenasNome(){
+        public void AtualizarMetaParcial_ApenasComNome_DeveAtualizarApenasNome()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act
@@ -305,9 +328,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarMetaParcial_ApenasComValor_DeveAtualizarApenasValor(){
+        public void AtualizarMetaParcial_ApenasComValor_DeveAtualizarApenasValor()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act
@@ -321,9 +345,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarMetaParcial_SemParametros_DeveMantermValores(){
+        public void AtualizarMetaParcial_SemParametros_DeveMantermValores()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
 
             // Act
@@ -341,9 +366,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ExcluirMeta
 
         [Fact]
-        public void ExcluirMeta_SemTransacoes_DeveExcluirComSucesso(){
+        public void ExcluirMeta_SemTransacoes_DeveExcluirComSucesso()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(metaExistente);
             repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(1)).Returns(new List<Transacao>());
 
@@ -356,9 +382,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ExcluirMeta_ComTransacoes_DeveLancarExcecao(){
+        public void ExcluirMeta_ComTransacoes_DeveLancarExcecao()
+        {
             // Arrange
-            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
             var transacoes = new List<Transacao>{
                 new Transacao(1, TipoTransacao.Deposito, 1000m){ Id = 1 }
             };
@@ -370,48 +397,50 @@ namespace GerenciadorMetasFinanceiras.Tests{
             Assert.Equal("Não é possível excluir uma meta financeira que possui transações registradas.", excecao.Message);
         }
 
-                 [Fact]
-                public void ExcluirMeta_ComMetaNaoExistente_DeveRetornarFalso(){
-                    // Arrange
-                    repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
+        [Fact]
+        public void ExcluirMeta_ComMetaNaoExistente_DeveRetornarFalso()
+        {
+            // Arrange
+            repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
-                    // Act
-                    var resultado = servico.ExcluirMeta(999);
+            // Act
+            var resultado = servico.ExcluirMeta(999);
 
-                    // Assert
-                    Assert.False(resultado);
-                }
-
-                [Fact]
-                public void ExcluirMeta_ComMultiplasMetas_DeveExcluirApenasUm(){
-                    // Arrange
-                    var meta1 = new MetaFinanceira("Casa", 100000m, 1){ Id = 1 };
-                    var meta2 = new MetaFinanceira("Carro", 50000m, 1){ Id = 2 };
-                    var meta3 = new MetaFinanceira("Viagem", 20000m, 1){ Id = 3 };
-
-                    var todasAsMetas = new List<MetaFinanceira>{ meta1, meta2, meta3 };
-
-                    repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(meta1);
-                    repositorioMockado.Setup(r => r.ConsultarMeta(2)).Returns(meta2);
-                    repositorioMockado.Setup(r => r.ConsultarMeta(3)).Returns(meta3);
-                    repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(1)).Returns(new List<Transacao>());
-                    repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(2)).Returns(new List<Transacao>());
-                    repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(3)).Returns(new List<Transacao>());
-
-                    // Act
-                    var resultado1 = servico.ExcluirMeta(1); // Exclui meta 1
-                    var resultado2 = servico.ExcluirMeta(2); // Exclui meta 2
-                    var resultado3 = servico.ExcluirMeta(3); // Exclui meta 3
-
-                    // Assert
-                    Assert.True(resultado1);
-                    Assert.True(resultado2);
-                    Assert.True(resultado3);
-                    repositorioMockado.Verify(r => r.ExcluirMeta(1), Times.Once);
-                    repositorioMockado.Verify(r => r.ExcluirMeta(2), Times.Once);
-                    repositorioMockado.Verify(r => r.ExcluirMeta(3), Times.Once);
-                }
-
-                #endregion
-            }
+            // Assert
+            Assert.False(resultado);
         }
+
+        [Fact]
+        public void ExcluirMeta_ComMultiplasMetas_DeveExcluirApenasUm()
+        {
+            // Arrange
+            var meta1 = new MetaFinanceira("Casa", 100000m, 1) { Id = 1 };
+            var meta2 = new MetaFinanceira("Carro", 50000m, 1) { Id = 2 };
+            var meta3 = new MetaFinanceira("Viagem", 20000m, 1) { Id = 3 };
+
+            var todasAsMetas = new List<MetaFinanceira> { meta1, meta2, meta3 };
+
+            repositorioMockado.Setup(r => r.ConsultarMeta(1)).Returns(meta1);
+            repositorioMockado.Setup(r => r.ConsultarMeta(2)).Returns(meta2);
+            repositorioMockado.Setup(r => r.ConsultarMeta(3)).Returns(meta3);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(1)).Returns(new List<Transacao>());
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(2)).Returns(new List<Transacao>());
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(3)).Returns(new List<Transacao>());
+
+            // Act
+            var resultado1 = servico.ExcluirMeta(1); // Exclui meta 1
+            var resultado2 = servico.ExcluirMeta(2); // Exclui meta 2
+            var resultado3 = servico.ExcluirMeta(3); // Exclui meta 3
+
+            // Assert
+            Assert.True(resultado1);
+            Assert.True(resultado2);
+            Assert.True(resultado3);
+            repositorioMockado.Verify(r => r.ExcluirMeta(1), Times.Once);
+            repositorioMockado.Verify(r => r.ExcluirMeta(2), Times.Once);
+            repositorioMockado.Verify(r => r.ExcluirMeta(3), Times.Once);
+        }
+
+        #endregion
+    }
+}
