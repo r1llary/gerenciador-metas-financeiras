@@ -38,7 +38,7 @@ dotnet test
 
 Resultado esperado:
 ```
-Test run completed. Ran 59 test(s). 59 Passed, 0 Failed
+Test run completed. Ran 63 test(s). 63 Passed, 0 Failed
 ```
 
 ### 5️⃣ Leia a Documentação (∞ min)
@@ -46,7 +46,7 @@ Test run completed. Ran 59 test(s). 59 Passed, 0 Failed
 ```
 ✅ Feito! Agora consulte:
   → README.md para visão geral
-  → Tests/README.md para aprender testes
+  → Tests/README.md para aprender testes		
   → QUICK_REFERENCE.md para comandos
   → INDICE.md para buscar tópicos
 ```
@@ -79,7 +79,7 @@ Test run completed. Ran 59 test(s). 59 Passed, 0 Failed
 
 | O Que | Quantos | Localização |
 |-------|---------|-------------|
-| Testes | 59 ✅ | GerenciadorMetasFinanceiras.Tests/ |
+| Testes | 63 ✅ | GerenciadorMetasFinanceiras.Tests/ |
 | Taxa de Sucesso | 100% ✅ | Todos passando |
 | Serviços | 3 | Core/ (Meta, Usuário, Transação) |
 | Documentação | 6 arquivos | Raiz do projeto |
@@ -133,7 +133,7 @@ INDICE.md (buscar tópicos)
 ## ❓ Dúvidas Comuns
 
 ### P: Qual é o objetivo do projeto?
-**R:** Testar 3 serviços de um sistema de gestão de metas financeiras com 59 testes unitários em C#.
+**R:** Testar 3 serviços de um sistema de gestão de metas financeiras com 63 testes unitários em C#.
 
 ### P: Já vem com dados de teste?
 **R:** Não. Os testes criam seus próprios dados mockados com Moq.
@@ -195,7 +195,7 @@ Tempo estimado para cada tópico:
 ## ✨ Destaques
 
 ### O Que Torna Este Projeto Especial
-- ✅ **59 testes passando** - Cobertura completa
+- ✅ **63 testes passando** - Cobertura completa
 - ✅ **100% sucesso** - Nenhum teste falhando
 - ✅ **Documentação profissional** - 77.3 KB de docs
 - ✅ **Pronto para produção** - Padrões industrias
