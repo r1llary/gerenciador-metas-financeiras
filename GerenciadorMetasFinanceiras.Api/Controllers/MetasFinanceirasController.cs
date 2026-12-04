@@ -18,6 +18,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<MetaFinanceiraResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ListarMetas(){
             List<MetaFinanceiraResponse> respostas = service.ListarMetas()
                 .Select(ConverterParaResposta)
@@ -31,7 +32,8 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
         public IActionResult ConsultarMeta(long id){
             MetaFinanceira? meta = service.ConsultarMeta(id);
 
@@ -49,7 +51,8 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPost]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status400BadRequest)]
         public IActionResult CadastrarMeta(CadastrarMetaFinanceiraRequest cadastro){
             MetaFinanceira meta = service.CadastrarMeta(
                 cadastro.Nome,
@@ -67,8 +70,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult AtualizarMeta(
             long id, AtualizarMetaFinanceiraRequest cadastro){
             MetaFinanceira? meta = service.AtualizarMeta(id,cadastro.Nome,cadastro.ValorObjetivo);
@@ -87,8 +91,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPatch("{id}")]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult AtualizarMetaParcial(
             long id, AtualizarMetaFinanceiraParcialRequest cadastro){
             MetaFinanceira? meta = service.AtualizarMetaParcial(
@@ -111,9 +116,10 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ExcluirMeta(long id){
             bool excluida = service.ExcluirMeta(id);
 

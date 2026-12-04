@@ -241,98 +241,98 @@ namespace GerenciadorMetasFinanceiras.Tests{
             // Act
             var resultado = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 2000m);
 
-                         // Assert
-                        Assert.NotNull(resultado);
-                        Assert.Equal(2000m, resultado.Valor);
-                        repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Once);
-                    }
+                // Assert
+            Assert.NotNull(resultado);
+            Assert.Equal(2000m, resultado.Valor);
+            repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Once);
+        }
 
-                    [Fact]
-                    public void RegistrarTransacao_ComTipoInvalido_DeveLancarExcecao(){
-                        // Arrange
-                        long metaId = 1;
-                        var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
-                        repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+        [Fact]
+        public void RegistrarTransacao_ComTipoInvalido_DeveLancarExcecao(){
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
 
-                        // Act & Assert
-                        var excecao = Assert.Throws<ArgumentException>(() => servico.RegistrarTransacao(metaId, (TipoTransacao)999, 5000m));
-                        Assert.Equal("O tipo de transação informado é inválido.", excecao.Message);
-                    }
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.RegistrarTransacao(metaId, (TipoTransacao)999, 5000m));
+            Assert.Equal("O tipo de transação informado é inválido.", excecao.Message);
+        }
 
-                    [Fact]
-                    public void RegistrarTransacao_DepositoAposRetirada_DeveAumentarSaldo(){
-                        // Arrange
-                        long metaId = 1;
-                        var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
-                        repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+        [Fact]
+        public void RegistrarTransacao_DepositoAposRetirada_DeveAumentarSaldo(){
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
 
-                        var transacoes1 = new List<Transacao>{
-                            new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 }
-                        };
-                        var transacoes2 = new List<Transacao>{
-                            new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 },
-                            new Transacao(metaId, TipoTransacao.Retirada, 3000m){ Id = 2 }
-                        };
-                        var transacoes3 = new List<Transacao>{
-                            new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 },
-                            new Transacao(metaId, TipoTransacao.Retirada, 3000m){ Id = 2 },
-                            new Transacao(metaId, TipoTransacao.Deposito, 5000m){ Id = 3 }
-                        };
+            var transacoes1 = new List<Transacao>{
+                new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 }
+            };
+            var transacoes2 = new List<Transacao>{
+                new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 },
+                new Transacao(metaId, TipoTransacao.Retirada, 3000m){ Id = 2 }
+            };
+            var transacoes3 = new List<Transacao>{
+                new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 },
+                new Transacao(metaId, TipoTransacao.Retirada, 3000m){ Id = 2 },
+                new Transacao(metaId, TipoTransacao.Deposito, 5000m){ Id = 3 }
+            };
 
-                        var sequencia = new Queue<List<Transacao>>();
-                        sequencia.Enqueue(transacoes1);
-                        sequencia.Enqueue(transacoes2);
-                        sequencia.Enqueue(transacoes3);
+            var sequencia = new Queue<List<Transacao>>();
+            sequencia.Enqueue(transacoes1);
+            sequencia.Enqueue(transacoes2);
+            sequencia.Enqueue(transacoes3);
 
-                        repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
-                            .Returns(() => sequencia.Count > 0 ? sequencia.Dequeue() : new List<Transacao>());
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
+                .Returns(() => sequencia.Count > 0 ? sequencia.Dequeue() : new List<Transacao>());
 
-                        // Act
-                        var primeiroDeposito = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 10000m);
-                        var retirada = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 3000m);
-                        var segundoDeposito = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 5000m);
+            // Act
+            var primeiroDeposito = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 10000m);
+            var retirada = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 3000m);
+            var segundoDeposito = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 5000m);
 
-                        // Assert
-                        Assert.NotNull(segundoDeposito);
-                        Assert.Equal(metaId, segundoDeposito.MetaFinanceiraId);
-                        Assert.Equal(TipoTransacao.Deposito, segundoDeposito.Tipo);
-                        Assert.Equal(5000m, segundoDeposito.Valor);
-                        repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Exactly(3));
-                    }
+            // Assert
+            Assert.NotNull(segundoDeposito);
+            Assert.Equal(metaId, segundoDeposito.MetaFinanceiraId);
+            Assert.Equal(TipoTransacao.Deposito, segundoDeposito.Tipo);
+            Assert.Equal(5000m, segundoDeposito.Valor);
+            repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Exactly(3));
+        }
 
-                    [Fact]
-                    public void RegistrarTransacao_MultiplosCiclosDepositoRetirada_DeveCalcularCorretamente(){
-                        // Arrange
-                        long metaId = 1;
-                        var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
-                        repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+        [Fact]
+        public void RegistrarTransacao_MultiplosCiclosDepositoRetirada_DeveCalcularCorretamente(){
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1){ Id = metaId };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
 
-                        var todasAsTransacoes = new List<Transacao>();
-                        repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
-                            .Returns(() => todasAsTransacoes.ToList());
+            var todasAsTransacoes = new List<Transacao>();
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
+                .Returns(() => todasAsTransacoes.ToList());
 
-                        // Act - Ciclo 1: Deposita 10000
-                        var transacao1 = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 10000m);
-                        todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 });
-                        var saldo1 = metaFinanceiraServico.CalcularValorEconomizado(metaId);
+            // Act - Ciclo 1: Deposita 10000
+            var transacao1 = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 10000m);
+            todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Deposito, 10000m){ Id = 1 });
+            var saldo1 = metaFinanceiraServico.CalcularValorEconomizado(metaId);
 
-                        // Ciclo 2: Retirada de 4000
-                        var transacao2 = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 4000m);
-                        todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Retirada, 4000m){ Id = 2 });
-                        var saldo2 = metaFinanceiraServico.CalcularValorEconomizado(metaId);
+            // Ciclo 2: Retirada de 4000
+            var transacao2 = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 4000m);
+            todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Retirada, 4000m){ Id = 2 });
+            var saldo2 = metaFinanceiraServico.CalcularValorEconomizado(metaId);
 
-                        // Ciclo 3: Novo depósito de 5000
-                        var transacao3 = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 5000m);
-                        todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Deposito, 5000m){ Id = 3 });
-                        var saldoFinal = metaFinanceiraServico.CalcularValorEconomizado(metaId);
+            // Ciclo 3: Novo depósito de 5000
+            var transacao3 = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 5000m);
+            todasAsTransacoes.Add(new Transacao(metaId, TipoTransacao.Deposito, 5000m){ Id = 3 });
+            var saldoFinal = metaFinanceiraServico.CalcularValorEconomizado(metaId);
 
-                        // Assert
-                        Assert.Equal(10000m, saldo1);
-                        Assert.Equal(6000m, saldo2);
-                        Assert.Equal(11000m, saldoFinal);
-                        repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Exactly(3));
-                    }
+            // Assert
+            Assert.Equal(10000m, saldo1);
+            Assert.Equal(6000m, saldo2);
+            Assert.Equal(11000m, saldoFinal);
+            repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Exactly(3));
+        }
 
-                    #endregion
-                }
-            }
+        #endregion
+    }
+}

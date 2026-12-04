@@ -17,6 +17,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<UsuarioResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ListarUsuarios(){
             List<UsuarioResponse> respostas = service.ListarUsuarios()
                 .Select(ConverterParaResposta)
@@ -30,7 +31,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
+
         public IActionResult ConsultarUsuario(long id){
             Usuario? usuario = service.ConsultarUsuario(id);
 
@@ -48,7 +51,8 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPost]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult CadastrarUsuario(CadastrarUsuarioRequest cadastro){
             Usuario usuario = service.CadastrarUsuario(cadastro.Nome,cadastro.Email
             );
@@ -62,8 +66,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status409Conflict)]
         public IActionResult AtualizarUsuario(
             long id, AtualizarUsuarioRequest cadastro){
             Usuario? usuario = service.AtualizarUsuario(id,cadastro.Nome,cadastro.Email
@@ -82,9 +87,10 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status409Conflict)]
         public IActionResult ExcluirUsuario(long id){
             bool excluido = service.ExcluirUsuario(id);
 

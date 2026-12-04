@@ -17,8 +17,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(List<TransacaoResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ListarTransacoes(long metaFinanceiraId){
             List<TransacaoResponse> respostas =
                 service.ListarTransacoesPorMeta(metaFinanceiraId)
@@ -32,14 +33,13 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpPost]
-        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
-
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status409Conflict)]
         public IActionResult RegistrarTransacao(long metaFinanceiraId,RegistrarTransacaoRequest cadastro){
-            Transacao transacao = service.RegistrarTransacao(metaFinanceiraId,cadastro.Tipo,cadastro.Valor
-            );
+            Transacao transacao = service.RegistrarTransacao(metaFinanceiraId,cadastro.Tipo,cadastro.Valor);
 
             return StatusCode(
                 StatusCodes.Status201Created,
