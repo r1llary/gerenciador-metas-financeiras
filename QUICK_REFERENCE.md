@@ -137,7 +137,7 @@ Quando encontrar problemas:
 | MetaFinanceiraService | 22 | ✅ Passando |
 | UsuarioService | 18 | ✅ Passando |
 | TransacaoService | 19 | ✅ Passando |
-| **TOTAL** | **59** | **✅ Passando** |
+| **TOTAL** | *63** | **✅ Passando** |
 
 ---
 
