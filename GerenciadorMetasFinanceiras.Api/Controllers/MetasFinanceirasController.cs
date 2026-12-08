@@ -35,13 +35,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
         public IActionResult ConsultarMeta(long id){
-            MetaFinanceira? meta = service.ConsultarMeta(id);
-
-            if (meta == null){
-                return NotFound(new{
-                    message = "Meta financeira não encontrada."
-                });
-            }
+            MetaFinanceira meta = service.ConsultarMeta(id);
 
             return Ok(new{
                 message = "Meta financeira consultada com sucesso.",
@@ -75,13 +69,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult AtualizarMeta(
             long id, AtualizarMetaFinanceiraRequest cadastro){
-            MetaFinanceira? meta = service.AtualizarMeta(id,cadastro.Nome,cadastro.ValorObjetivo);
-
-            if (meta == null){
-                return NotFound(new{
-                    message = "Meta financeira não encontrada."
-                });
-            }
+            MetaFinanceira meta = service.AtualizarMeta(id,cadastro.Nome,cadastro.ValorObjetivo);
 
             return Ok(new{
                 message = "Meta financeira atualizada com sucesso.",
@@ -96,18 +84,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult AtualizarMetaParcial(
             long id, AtualizarMetaFinanceiraParcialRequest cadastro){
-            MetaFinanceira? meta = service.AtualizarMetaParcial(
-                id,
-                cadastro.Nome,
-                cadastro.ValorObjetivo
-            );
-
-            if (meta == null){
-                return NotFound(new
-                {
-                    message = "Meta financeira não encontrada."
-                });
-            }
+            MetaFinanceira meta = service.AtualizarMetaParcial(id,cadastro.Nome,cadastro.ValorObjetivo);
 
             return Ok(new{
                 message = "Meta financeira atualizada com sucesso.",
@@ -122,12 +99,6 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ExcluirMeta(long id){
             bool excluida = service.ExcluirMeta(id);
-
-            if (!excluida){
-                return NotFound(new{
-                    message = "Meta financeira não encontrada."
-                });
-            }
 
             return Ok(new{
                 message = "Meta financeira excluída com sucesso."

@@ -47,17 +47,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public MetaFinanceira? ConsultarMeta(long id){
+        public MetaFinanceira ConsultarMeta(long id){
             try{
                 logger.LogDebug( "Consultando meta financeira {MetaFinanceiraId} no banco de dados.",id);
 
                 MetaFinanceira? meta = repository.ConsultarMeta(id);
 
                 if (meta == null){
-                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada.",id);
-
-                    return null;
-                }
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
+                }   
 
                 logger.LogInformation( "Meta financeira {MetaFinanceiraId} consultada com sucesso.", id);
 
@@ -119,16 +117,14 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public MetaFinanceira? AtualizarMeta(long id,string nome,decimal valorObjetivo){
+        public MetaFinanceira AtualizarMeta(long id,string nome,decimal valorObjetivo){
             try{
                 logger.LogDebug( "Iniciando atualização da meta financeira {MetaFinanceiraId}.",id);
 
                 MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
                 if (metaExistente == null){
-                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada para atualização.", id);
-
-                    return null;
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
                 }
 
                 ValidarNomeEValor(nome, valorObjetivo);
@@ -149,15 +145,14 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public MetaFinanceira? AtualizarMetaParcial(long id,string? nome,decimal? valorObjetivo){
+        public MetaFinanceira AtualizarMetaParcial(long id,string? nome,decimal? valorObjetivo){
             try{
                 logger.LogDebug( "Iniciando atualização parcial da meta financeira {MetaFinanceiraId}.",id);
 
                 MetaFinanceira? metaExistente = repository.ConsultarMeta(id);
 
                 if (metaExistente == null){
-                    logger.LogWarning( "Meta financeira {MetaFinanceiraId} não encontrada para atualização parcial.", id);
-                    return null;
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
                 }
 
                 string nomeAtualizado = nome ?? metaExistente.Nome;
@@ -190,9 +185,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 MetaFinanceira? meta = repository.ConsultarMeta(id);
 
                 if (meta == null){
-                    logger.LogWarning("Meta financeira {MetaFinanceiraId} não encontrada para exclusão.", id);
-
-                    return false;
+                    throw new KeyNotFoundException("Meta financeira não encontrada.");
                 }
 
                 List<Transacao> transacoes = transacaoRepository.ListarTransacoesPorMeta(id);
