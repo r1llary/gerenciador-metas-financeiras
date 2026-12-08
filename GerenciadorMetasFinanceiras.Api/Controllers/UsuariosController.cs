@@ -35,13 +35,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
 
         public IActionResult ConsultarUsuario(long id){
-            Usuario? usuario = service.ConsultarUsuario(id);
-
-            if (usuario == null){
-                return NotFound(new{
-                    message = "Usuário não encontrado."
-                });
-            }
+            Usuario usuario = service.ConsultarUsuario(id);
 
             return Ok(new{
                 message = "Usuário consultado com sucesso.",
@@ -71,14 +65,8 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status409Conflict)]
         public IActionResult AtualizarUsuario(
             long id, AtualizarUsuarioRequest cadastro){
-            Usuario? usuario = service.AtualizarUsuario(id,cadastro.Nome,cadastro.Email
+            Usuario usuario = service.AtualizarUsuario(id,cadastro.Nome,cadastro.Email
             );
-
-            if (usuario == null){
-                return NotFound(new{
-                    message = "Usuário não encontrado."
-                });
-            }
 
             return Ok(new{
                 message = "Usuário atualizado com sucesso.",
@@ -93,12 +81,6 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status409Conflict)]
         public IActionResult ExcluirUsuario(long id){
             bool excluido = service.ExcluirUsuario(id);
-
-            if (!excluido){
-                return NotFound(new{
-                    message = "Usuário não encontrado."
-                });
-            }
 
             return Ok(new{
                 message = "Usuário excluído com sucesso."
