@@ -32,7 +32,20 @@ builder.Logging.AddSimpleConsole(opcoes =>
     opcoes.TimestampFormat = "dd/MM/yyyy HH:mm:ss ";
 });
 
+builder.Services.AddCors(opcoes =>
+{
+    opcoes.AddPolicy("FrontHtml", politica =>
+    {
+        politica.WithOrigins("https://localhost:7241")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
+
+app.UseCors("FrontHtml");
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
