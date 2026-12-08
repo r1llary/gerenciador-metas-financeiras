@@ -36,7 +36,7 @@ builder.Services.AddCors(opcoes =>
 {
     opcoes.AddPolicy("FrontHtml", politica =>
     {
-        politica.WithOrigins("http://localhost:7241")
+        politica.WithOrigins("https://localhost:7241")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
