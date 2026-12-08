@@ -42,16 +42,14 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public Usuario? ConsultarUsuario(long id){
+        public Usuario ConsultarUsuario(long id){
             try{
                 logger.LogDebug("Consultando usuário {UsuarioId} no banco de dados.", id);
 
                 Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
 
                 if (usuario == null){
-                    logger.LogWarning("Usuário {UsuarioId} não encontrado.", id);
-
-                    return null;
+                    throw new KeyNotFoundException("Usuário não encontrado.");
                 }
 
                 logger.LogInformation("Usuário {UsuarioId} consultado com sucesso.", id);
@@ -92,16 +90,14 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public Usuario? AtualizarUsuario(long id, string nome, string email){
+        public Usuario AtualizarUsuario(long id, string nome, string email){
             try{
                 logger.LogDebug("Iniciando atualização do usuário {UsuarioId}.", id);
 
                 Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
 
                 if (usuario == null){
-                    logger.LogWarning("Usuário {UsuarioId} não encontrado para atualização.", id);
-
-                    return null;
+                    throw new KeyNotFoundException("Usuário não encontrado.");
                 }
 
                 ValidarNomeEEmail(nome, email);
@@ -136,9 +132,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 Usuario? usuario = usuarioRepository.ConsultarUsuario(id);
 
                 if (usuario == null){
-                    logger.LogWarning("Usuário {UsuarioId} não encontrado para exclusão.", id);
-
-                    return false;
+                    throw new KeyNotFoundException("Usuário não encontrado.");
                 }
 
                 foreach (MetaFinanceira meta in metaFinanceiraRepository.ListarMetas()){
