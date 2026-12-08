@@ -6,14 +6,17 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
-namespace GerenciadorMetasFinanceiras.Tests{
-    public class UsuarioServiceTeste{
+namespace GerenciadorMetasFinanceiras.Tests
+{
+    public class UsuarioServiceTeste
+    {
         private readonly Mock<IUsuarioRepository> repositorioMockado;
         private readonly Mock<IMetaFinanceiraRepository> repositorioMetaFinanceiraMockado;
         private readonly ILogger<UsuarioService> loggerNulo;
         private readonly UsuarioService servico;
 
-        public UsuarioServiceTeste(){
+        public UsuarioServiceTeste()
+        {
             repositorioMockado = new Mock<IUsuarioRepository>();
             repositorioMetaFinanceiraMockado = new Mock<IMetaFinanceiraRepository>();
             loggerNulo = NullLogger<UsuarioService>.Instance;
@@ -23,7 +26,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ListarUsuarios
 
         [Fact]
-        public void ListarUsuarios_QuandoTemUsuarios_DeveRetornarLista(){
+        public void ListarUsuarios_QuandoTemUsuarios_DeveRetornarLista()
+        {
             // Arrange
             var usuariosEsperados = new List<Usuario>{
                 new Usuario("João", "joao@email.com"){ Id = 1 },
@@ -42,7 +46,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ListarUsuarios_QuandoNaoTemUsuarios_DeveRetornarListaVazia(){
+        public void ListarUsuarios_QuandoNaoTemUsuarios_DeveRetornarListaVazia()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ListarUsuarios()).Returns(new List<Usuario>());
 
@@ -59,9 +64,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ConsultarUsuario
 
         [Fact]
-        public void ConsultarUsuario_QuandoUsuarioExiste_DeveRetornarUsuario(){
+        public void ConsultarUsuario_QuandoUsuarioExiste_DeveRetornarUsuario()
+        {
             // Arrange
-            var usuarioEsperado = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioEsperado = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioEsperado);
 
             // Act
@@ -75,15 +81,14 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ConsultarUsuario_QuandoUsuarioNaoExiste_DeveRetornarNulo(){
+        public void ConsultarUsuario_QuandoUsuarioNaoExiste_DeveLancarExcecao()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
 
-            // Act
-            var resultado = servico.ConsultarUsuario(999);
-
-            // Assert
-            Assert.Null(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ConsultarUsuario(999));
+            Assert.Equal("Usuário não encontrado.", excecao.Message);
         }
 
         #endregion
@@ -91,7 +96,8 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region CadastrarUsuario
 
         [Fact]
-        public void CadastrarUsuario_ComDadosValidos_DeveCadastrarComSucesso(){
+        public void CadastrarUsuario_ComDadosValidos_DeveCadastrarComSucesso()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns((Usuario?)null);
 
@@ -106,37 +112,42 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void CadastrarUsuario_ComNomeVazio_DeveLancarExcecao(){
+        public void CadastrarUsuario_ComNomeVazio_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("", "joao@email.com"));
             Assert.Equal("O nome do usuário é obrigatório.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarUsuario_ComNomeApenasEspacos_DeveLancarExcecao(){
+        public void CadastrarUsuario_ComNomeApenasEspacos_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("   ", "joao@email.com"));
             Assert.Equal("O nome do usuário é obrigatório.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarUsuario_ComEmailVazio_DeveLancarExcecao(){
+        public void CadastrarUsuario_ComEmailVazio_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", ""));
             Assert.Equal("O e-mail do usuário é obrigatório.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarUsuario_ComEmailApenasEspacos_DeveLancarExcecao(){
+        public void CadastrarUsuario_ComEmailApenasEspacos_DeveLancarExcecao()
+        {
             // Act & Assert
             var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "   "));
             Assert.Equal("O e-mail do usuário é obrigatório.", excecao.Message);
         }
 
         [Fact]
-        public void CadastrarUsuario_ComEmailDuplicado_DeveLancarExcecao(){
+        public void CadastrarUsuario_ComEmailDuplicado_DeveLancarExcecao()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns(usuarioExistente);
 
             // Act & Assert
@@ -149,9 +160,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region AtualizarUsuario
 
         [Fact]
-        public void AtualizarUsuario_ComDadosValidos_DeveAtualizarComSucesso(){
+        public void AtualizarUsuario_ComDadosValidos_DeveAtualizarComSucesso()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
             repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("novo@email.com")).Returns((Usuario?)null);
 
@@ -166,21 +178,21 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarUsuario_ComUsuarioNaoExistente_DeveRetornarNulo(){
+        public void AtualizarUsuario_ComUsuarioNaoExistente_DeveLancarExcecao()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
 
-            // Act
-            var resultado = servico.AtualizarUsuario(999, "João", "joao@email.com");
-
-            // Assert
-            Assert.Null(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.AtualizarUsuario(999, "João", "joao@email.com"));
+            Assert.Equal("Usuário não encontrado.", excecao.Message);
         }
 
         [Fact]
-        public void AtualizarUsuario_ComNomeInvalido_DeveLancarExcecao(){
+        public void AtualizarUsuario_ComNomeInvalido_DeveLancarExcecao()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
 
             // Act & Assert
@@ -189,9 +201,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarUsuario_ComEmailInvalido_DeveLancarExcecao(){
+        public void AtualizarUsuario_ComEmailInvalido_DeveLancarExcecao()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
 
             // Act & Assert
@@ -200,10 +213,11 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarUsuario_ComEmailDuplicadoDeOutroUsuario_DeveLancarExcecao(){
+        public void AtualizarUsuario_ComEmailDuplicadoDeOutroUsuario_DeveLancarExcecao()
+        {
             // Arrange
-            var usuarioAtual = new Usuario("João", "joao@email.com"){ Id = 1 };
-            var usuarioComEmailNovo = new Usuario("Maria", "maria@email.com"){ Id = 2 };
+            var usuarioAtual = new Usuario("João", "joao@email.com") { Id = 1 };
+            var usuarioComEmailNovo = new Usuario("Maria", "maria@email.com") { Id = 2 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioAtual);
             repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("maria@email.com")).Returns(usuarioComEmailNovo);
 
@@ -213,9 +227,10 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void AtualizarUsuario_ComEmailIgualDoMesmoUsuario_DeveAtualizarComSucesso(){
+        public void AtualizarUsuario_ComEmailIgualDoMesmoUsuario_DeveAtualizarComSucesso()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
             repositorioMockado.Setup(r => r.ConsultarUsuarioPorEmail("joao@email.com")).Returns(usuarioExistente);
 
@@ -234,24 +249,25 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ExcluirUsuario
 
         [Fact]
-        public void ExcluirUsuario_SemMetas_DeveExcluirComSucesso(){
+        public void ExcluirUsuario_SemMetas_DeveExcluirComSucesso()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             repositorioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuarioExistente);
             repositorioMetaFinanceiraMockado.Setup(r => r.ListarMetas()).Returns(new List<MetaFinanceira>());
 
             // Act
-            var resultado = servico.ExcluirUsuario(1);
+            servico.ExcluirUsuario(1);
 
             // Assert
-            Assert.True(resultado);
             repositorioMockado.Verify(r => r.ExcluirUsuario(1), Times.Once);
         }
 
         [Fact]
-        public void ExcluirUsuario_ComMetas_DeveLancarExcecao(){
+        public void ExcluirUsuario_ComMetas_DeveLancarExcecao()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             var metas = new List<MetaFinanceira>{
                 new MetaFinanceira("Casa", 100000m, 1){ Id = 1 }
             };
@@ -264,21 +280,22 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         [Fact]
-        public void ExcluirUsuario_ComUsuarioNaoExistente_DeveRetornarFalso(){
+        public void ExcluirUsuario_ComUsuarioNaoExistente_DeveLancarExcecao()
+        {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
 
-            // Act
-            var resultado = servico.ExcluirUsuario(999);
-
-            // Assert
-            Assert.False(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ExcluirUsuario(999));
+            Assert.Equal("Usuário não encontrado.", excecao.Message);
+            repositorioMockado.Verify(r => r.ExcluirUsuario(It.IsAny<long>()), Times.Never);
         }
 
         [Fact]
-        public void ExcluirUsuario_ComMetasDeOutroUsuario_DeveExcluirComSucesso(){
+        public void ExcluirUsuario_ComMetasDeOutroUsuario_DeveExcluirComSucesso()
+        {
             // Arrange
-            var usuarioExistente = new Usuario("João", "joao@email.com"){ Id = 1 };
+            var usuarioExistente = new Usuario("João", "joao@email.com") { Id = 1 };
             var metasDeOutroUsuario = new List<MetaFinanceira>{
                 new MetaFinanceira("Casa", 100000m, 2){ Id = 1 }
             };
@@ -286,10 +303,9 @@ namespace GerenciadorMetasFinanceiras.Tests{
             repositorioMetaFinanceiraMockado.Setup(r => r.ListarMetas()).Returns(metasDeOutroUsuario);
 
             // Act
-            var resultado = servico.ExcluirUsuario(1);
+            servico.ExcluirUsuario(1);
 
             // Assert
-            Assert.True(resultado);
             repositorioMockado.Verify(r => r.ExcluirUsuario(1), Times.Once);
         }
 

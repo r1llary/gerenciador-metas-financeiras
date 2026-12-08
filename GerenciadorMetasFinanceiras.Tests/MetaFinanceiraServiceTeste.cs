@@ -84,16 +84,14 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         [Fact]
-        public void ConsultarMeta_QuandoMetaNaoExiste_DeveRetornarNulo()
+        public void ConsultarMeta_QuandoMetaNaoExiste_DeveLancarExcecao()
         {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
-            // Act
-            var resultado = servico.ConsultarMeta(999);
-
-            // Assert
-            Assert.Null(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ConsultarMeta(999));
+            Assert.Equal("Meta financeira não encontrada.", excecao.Message);
         }
 
         #endregion
@@ -270,16 +268,14 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         [Fact]
-        public void AtualizarMeta_ComMetaNaoExistente_DeveRetornarNulo()
+        public void AtualizarMeta_ComMetaNaoExistente_DeveLancarExcecao()
         {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
-            // Act
-            var resultado = servico.AtualizarMeta(999, "Casa", 100000m);
-
-            // Assert
-            Assert.Null(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.AtualizarMeta(999, "Casa", 100000m));
+            Assert.Equal("Meta financeira não encontrada.", excecao.Message);
         }
 
         [Fact]
@@ -374,10 +370,9 @@ namespace GerenciadorMetasFinanceiras.Tests
             repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(1)).Returns(new List<Transacao>());
 
             // Act
-            var resultado = servico.ExcluirMeta(1);
+            servico.ExcluirMeta(1);
 
             // Assert
-            Assert.True(resultado);
             repositorioMockado.Verify(r => r.ExcluirMeta(1), Times.Once);
         }
 
@@ -398,16 +393,15 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         [Fact]
-        public void ExcluirMeta_ComMetaNaoExistente_DeveRetornarFalso()
+        public void ExcluirMeta_ComMetaNaoExistente_DeveLancarExcecao()
         {
             // Arrange
             repositorioMockado.Setup(r => r.ConsultarMeta(999)).Returns((MetaFinanceira?)null);
 
-            // Act
-            var resultado = servico.ExcluirMeta(999);
-
-            // Assert
-            Assert.False(resultado);
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ExcluirMeta(999));
+            Assert.Equal("Meta financeira não encontrada.", excecao.Message);
+            repositorioMockado.Verify(r => r.ExcluirMeta(It.IsAny<long>()), Times.Never);
         }
 
         [Fact]
@@ -428,14 +422,11 @@ namespace GerenciadorMetasFinanceiras.Tests
             repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(3)).Returns(new List<Transacao>());
 
             // Act
-            var resultado1 = servico.ExcluirMeta(1); // Exclui meta 1
-            var resultado2 = servico.ExcluirMeta(2); // Exclui meta 2
-            var resultado3 = servico.ExcluirMeta(3); // Exclui meta 3
+            servico.ExcluirMeta(1);
+            servico.ExcluirMeta(2);
+            servico.ExcluirMeta(3);
 
             // Assert
-            Assert.True(resultado1);
-            Assert.True(resultado2);
-            Assert.True(resultado3);
             repositorioMockado.Verify(r => r.ExcluirMeta(1), Times.Once);
             repositorioMockado.Verify(r => r.ExcluirMeta(2), Times.Once);
             repositorioMockado.Verify(r => r.ExcluirMeta(3), Times.Once);
