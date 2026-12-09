@@ -18,12 +18,14 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(List<UsuarioResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarUsuarios(){
-            List<UsuarioResponse> respostas = service.ListarUsuarios()
+        public IActionResult ListarUsuarios([FromQuery] string? busca)
+        {
+            List<UsuarioResponse> respostas = service.ListarUsuarios(busca)
                 .Select(ConverterParaResposta)
                 .ToList();
 
-            return Ok(new{
+            return Ok(new
+            {
                 message = "Usuários listados com sucesso.",
                 dados = respostas
             });

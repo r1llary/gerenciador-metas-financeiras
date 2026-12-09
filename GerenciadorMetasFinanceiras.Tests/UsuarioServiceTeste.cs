@@ -26,6 +26,38 @@ namespace GerenciadorMetasFinanceiras.Tests
         #region ListarUsuarios
 
         [Fact]
+        public void ListarUsuarios_ComBusca_DevePesquisarPeloTermo()
+        {
+            // Arrange
+            var encontrados = new List<Usuario>{
+        new Usuario("Ana", "ana@email.com"){ Id = 1 }
+    };
+            repositorioMockado.Setup(r => r.PesquisarUsuarios("ana")).Returns(encontrados);
+
+            // Act
+            var resultado = servico.ListarUsuarios("ana");
+
+            // Assert
+            Assert.Single(resultado);
+            Assert.Equal("Ana", resultado[0].Nome);
+            repositorioMockado.Verify(r => r.ListarUsuarios(), Times.Never);
+        }
+
+        [Fact]
+        public void ListarUsuarios_ComBuscaVazia_DeveListarTodos()
+        {
+            // Arrange
+            repositorioMockado.Setup(r => r.ListarUsuarios()).Returns(new List<Usuario>());
+
+            // Act
+            servico.ListarUsuarios("   ");
+
+            // Assert
+            repositorioMockado.Verify(r => r.ListarUsuarios(), Times.Once);
+            repositorioMockado.Verify(r => r.PesquisarUsuarios(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
         public void ListarUsuarios_QuandoTemUsuarios_DeveRetornarLista()
         {
             // Arrange
