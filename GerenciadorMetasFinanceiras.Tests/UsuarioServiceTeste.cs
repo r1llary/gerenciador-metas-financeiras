@@ -96,6 +96,30 @@ namespace GerenciadorMetasFinanceiras.Tests
         #region CadastrarUsuario
 
         [Fact]
+        public void CadastrarUsuario_ComEmailComEspaco_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "joao silva@email.com"));
+            Assert.Equal("O e-mail não pode conter espaços.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComEmailSemArroba_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "joaoemail.com"));
+            Assert.Equal("O e-mail informado é inválido.", excecao.Message);
+        }
+
+        [Fact]
+        public void CadastrarUsuario_ComEmailSemPonto_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.CadastrarUsuario("João", "joao@email"));
+            Assert.Equal("O e-mail informado é inválido.", excecao.Message);
+        }
+
+        [Fact]
         public void CadastrarUsuario_ComDadosValidos_DeveCadastrarComSucesso()
         {
             // Arrange
