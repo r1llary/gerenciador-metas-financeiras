@@ -35,17 +35,31 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public List<Usuario> ListarUsuarios(){
-            try{
-                logger.LogDebug("Consultando usuários no banco de dados.");
+        public List<Usuario> ListarUsuarios(string? busca = null)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(busca))
+                {
+                    logger.LogDebug("Consultando usuários no banco de dados.");
 
-                List<Usuario> usuarios = usuarioRepository.ListarUsuarios();
+                    List<Usuario> usuarios = usuarioRepository.ListarUsuarios();
 
-                logger.LogInformation("Consulta de usuários concluída. {Quantidade} registros retornados.", usuarios.Count);
+                    logger.LogInformation("Consulta de usuários concluída. {Quantidade} registros retornados.", usuarios.Count);
 
-                return usuarios;
+                    return usuarios;
+                }
+
+                logger.LogDebug("Pesquisando usuários pelo termo informado.");
+
+                List<Usuario> encontrados = usuarioRepository.PesquisarUsuarios(busca.Trim());
+
+                logger.LogInformation("Pesquisa de usuários concluída. {Quantidade} registros encontrados.", encontrados.Count);
+
+                return encontrados;
             }
-            catch (Exception ex){
+            catch (Exception ex)
+            {
                 logger.LogError(ex, "Erro ao listar usuários: {MensagemErro}", ex.Message);
                 throw;
             }

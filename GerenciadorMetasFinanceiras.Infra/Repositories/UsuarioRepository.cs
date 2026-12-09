@@ -1,7 +1,7 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Infra.Data;
-
+using Microsoft.EntityFrameworkCore;
 namespace GerenciadorMetasFinanceiras.Infra.Repositories
 {
     public class UsuarioRepository : IUsuarioRepository
@@ -16,6 +16,13 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
         public List<Usuario> ListarUsuarios()
         {
             return contexto.Usuarios.ToList();
+        }
+
+        public List<Usuario> PesquisarUsuarios(string termo)
+        {
+            return contexto.Usuarios
+                .Where(u => EF.Functions.Like(u.Nome, $"%{termo}%") || EF.Functions.Like(u.Email, $"%{termo}%"))
+                .ToList();
         }
 
         public Usuario? ConsultarUsuario(long id)

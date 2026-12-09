@@ -7,6 +7,7 @@ namespace GerenciadorMetasFinanceiras.Core.Interfaces
     {
         List<Usuario> ListarUsuarios();
 
+        List<Usuario> PesquisarUsuarios(string termo);
         Usuario? ConsultarUsuario(long id);
 
         Usuario? ConsultarUsuarioPorEmail(string email);
