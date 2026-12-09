@@ -1,7 +1,7 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using Microsoft.Extensions.Logging;
-
+using System.Text.RegularExpressions;
 
 namespace GerenciadorMetasFinanceiras.Core.Services
 {
@@ -23,6 +23,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
             if (string.IsNullOrWhiteSpace(email)){
                 throw new ArgumentException("O e-mail do usuário é obrigatório.");
+            }
+
+            if(email.Contains(' ')){
+                throw new ArgumentException("O e-mail não pode conter espaços.");
+            }
+
+            if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                throw new ArgumentException("O e-mail informado é inválido.");
             }
         }
 
