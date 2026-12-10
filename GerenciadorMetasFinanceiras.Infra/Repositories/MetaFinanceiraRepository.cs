@@ -18,6 +18,11 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
             return contexto.MetasFinanceiras.ToList();
         }
 
+        public List<MetaFinanceira> ListarMetasPorUsuario(long usuarioId)
+        {
+            return contexto.MetasFinanceiras.Where(m => m.UsuarioId == usuarioId).ToList();
+        }
+
         public MetaFinanceira? ConsultarMeta(long id)
         {
             return contexto.MetasFinanceiras.Find(id);

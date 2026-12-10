@@ -31,17 +31,38 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public List<MetaFinanceira> ListarMetas(){
-            try{
-                logger.LogDebug("Consultando metas financeiras no banco de dados.");
+        public List<MetaFinanceira> ListarMetas(long? usuarioId = null)
+        {
+            try
+            {
+                if (usuarioId == null)
+                {
+                    logger.LogDebug("Consultando metas financeiras no banco de dados.");
 
-                List<MetaFinanceira> metas = repository.ListarMetas();
+                    List<MetaFinanceira> metas = repository.ListarMetas();
 
-                logger.LogInformation( "Consulta de metas financeiras concluída. {Quantidade} registros retornados.", metas.Count);
+                    logger.LogInformation("Consulta de metas financeiras concluída. {Quantidade} registros retornados.", metas.Count);
 
-                return metas;
+                    return metas;
+                }
+
+                logger.LogDebug("Consultando metas financeiras do usuário {UsuarioId}.", usuarioId);
+
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId.Value);
+
+                if (usuario == null)
+                {
+                    throw new KeyNotFoundException("Usuário não encontrado.");
+                }
+
+                List<MetaFinanceira> metasDoUsuario = repository.ListarMetasPorUsuario(usuarioId.Value);
+
+                logger.LogInformation("Consulta de metas do usuário {UsuarioId} concluída. {Quantidade} registros retornados.", usuarioId, metasDoUsuario.Count);
+
+                return metasDoUsuario;
             }
-            catch (Exception ex){
+            catch (Exception ex)
+            {
                 logger.LogError(ex, "Erro ao listar metas financeiras: {MensagemErro}", ex.Message);
                 throw;
             }
