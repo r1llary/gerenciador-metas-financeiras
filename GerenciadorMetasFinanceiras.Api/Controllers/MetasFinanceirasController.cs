@@ -18,13 +18,16 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<MetaFinanceiraResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarMetas(){
-            List<MetaFinanceiraResponse> respostas = service.ListarMetas()
+        public IActionResult ListarMetas([FromQuery] long? usuarioId)
+        {
+            List<MetaFinanceiraResponse> respostas = service.ListarMetas(usuarioId)
                 .Select(ConverterParaResposta)
                 .ToList();
 
-            return Ok(new{
+            return Ok(new
+            {
                 message = "Metas financeiras listadas com sucesso.",
                 dados = respostas
             });

@@ -28,6 +28,38 @@ namespace GerenciadorMetasFinanceiras.Tests
 
         #region ListarMetas
 
+
+        [Fact]
+        public void ListarMetas_ComUsuarioId_DeveListarSomenteMetasDoUsuario()
+        {
+            // Arrange
+            var usuario = new Usuario("João", "joao@email.com") { Id = 1 };
+            var metasDoUsuario = new List<MetaFinanceira>{
+        new MetaFinanceira("Casa", 100000m, 1){ Id = 1 }
+    };
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(usuario);
+            repositorioMockado.Setup(r => r.ListarMetasPorUsuario(1)).Returns(metasDoUsuario);
+
+            // Act
+            var resultado = servico.ListarMetas(1);
+
+            // Assert
+            Assert.Single(resultado);
+            Assert.Equal("Casa", resultado[0].Nome);
+            repositorioMockado.Verify(r => r.ListarMetas(), Times.Never);
+        }
+
+        [Fact]
+        public void ListarMetas_ComUsuarioInexistente_DeveLancarExcecao()
+        {
+            // Arrange
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
+
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ListarMetas(999));
+            Assert.Equal("Usuário não encontrado.", excecao.Message);
+        }
+
         [Fact]
         public void ListarMetas_QuandoTemMetas_DeveRetornarLista()
         {
