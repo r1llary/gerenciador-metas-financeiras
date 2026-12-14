@@ -1,9 +1,10 @@
 ﻿
-using Microsoft.AspNetCore.Mvc;
+using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Models.Responses;
 using GerenciadorMetasFinanceiras.Core.Services;
-using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
@@ -18,21 +19,37 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<TransacaoResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarTransacoes(long metaFinanceiraId){
-            List<TransacaoResponse> respostas =
-    service.ListarExtratoPorMeta(metaFinanceiraId)
-        .Select(item => {
-            TransacaoResponse resposta = ConverterParaResposta(item.Transacao);
-            resposta.SaldoApos = item.SaldoApos;
-            return resposta;
-        })
-        .ToList();
+        public IActionResult ListarTransacoes(long metaFinanceiraId, [FromQuery] int? pagina, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        {
+            if (pagina == null)
+            {
+                List<TransacaoResponse> respostas = service.ListarExtratoPorMeta(metaFinanceiraId)
+                    .Select(ConverterItemExtrato)
+                    .ToList();
 
-            return Ok(new{
+                return Ok(new
+                {
+                    message = "Transações listadas com sucesso.",
+                    dados = respostas
+                });
+            }
+
+            ResultadoPaginado<ItemExtrato> resultado = service.ListarExtratoPaginado(metaFinanceiraId, ordenarPor, direcao, pagina.Value);
+
+            return Ok(new
+            {
                 message = "Transações listadas com sucesso.",
-                dados = respostas
+                dados = resultado.Itens.Select(ConverterItemExtrato).ToList(),
+                paginacao = new
+                {
+                    pagina = resultado.Pagina,
+                    tamanhoPagina = resultado.TamanhoPagina,
+                    totalRegistros = resultado.TotalRegistros,
+                    totalPaginas = resultado.TotalPaginas
+                }
             });
         }
 
@@ -54,6 +71,14 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             );
         }
 
+        private TransacaoResponse ConverterItemExtrato(ItemExtrato item)
+        {
+
+            TransacaoResponse resposta = ConverterParaResposta(item.Transacao);
+            resposta.SaldoApos = item.SaldoApos;
+            return resposta;
+
+        }
         private TransacaoResponse ConverterParaResposta(Transacao transacao){
             return new TransacaoResponse{
                 Id = transacao.Id,

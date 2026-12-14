@@ -43,6 +43,70 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region ListarTransacoesPorMeta
 
         [Fact]
+        public void ListarExtratoPaginado_Pagina2_DeveManterSaldoAcumulado()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>();
+
+            for (int i = 1; i <= 12; i++)
+            {
+                transacoes.Add(new Transacao(metaId, TipoTransacao.Deposito, 100m) { Id = i });
+            }
+
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+
+            // Act
+            var resultado = servico.ListarExtratoPaginado(metaId, null, null, 2);
+
+            // Assert
+            Assert.Equal(2, resultado.Itens.Count);
+            Assert.Equal(1100m, resultado.Itens[0].SaldoApos);
+            Assert.Equal(1200m, resultado.Itens[1].SaldoApos);
+            Assert.Equal(2, resultado.TotalPaginas);
+        }
+
+        [Fact]
+        public void ListarExtratoPaginado_PorValorDecrescente_DeveManterSaldoDoMomento()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+        new Transacao(metaId, TipoTransacao.Deposito, 100m){ Id = 1 },
+        new Transacao(metaId, TipoTransacao.Deposito, 300m){ Id = 2 },
+        new Transacao(metaId, TipoTransacao.Deposito, 200m){ Id = 3 }
+    };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+
+            // Act
+            var resultado = servico.ListarExtratoPaginado(metaId, "valor", "desc", 1);
+
+            // Assert
+            Assert.Equal(300m, resultado.Itens[0].Transacao.Valor);
+            Assert.Equal(400m, resultado.Itens[0].SaldoApos);
+        }
+
+        [Fact]
+        public void ListarExtratoPaginado_ComCampoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarExtratoPaginado(1, "tipo", null, 1));
+            Assert.Equal("Campo de ordenação inválido. Use: data ou valor.", excecao.Message);
+        }
+
+        [Fact]
+        public void ListarExtratoPaginado_ComPaginaZero_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarExtratoPaginado(1, null, null, 0));
+            Assert.Equal("A página deve ser maior ou igual a 1.", excecao.Message);
+        }
+
+        [Fact]
         public void ListarExtratoPorMeta_ComDepositosERetiradas_DeveCalcularSaldoAcumulado()
         {
             // Arrange
