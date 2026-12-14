@@ -1,6 +1,7 @@
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -27,6 +28,59 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         #region ListarMetas
+
+        [Fact]
+        public void ListarMetasPaginado_ComParametrosPadrao_DeveRepassarNomeCrescenteETamanho10()
+        {
+            // Arrange
+            repositorioMockado.Setup(r => r.ListarMetasPaginado(null, "nome", true, 1, 10)).Returns(new ResultadoPaginado<MetaFinanceira> { Pagina = 1, TamanhoPagina = 10 });
+
+            // Act
+            servico.ListarMetasPaginado(null, null, null, 1);
+
+            // Assert
+            repositorioMockado.Verify(r => r.ListarMetasPaginado(null, "nome", true, 1, 10), Times.Once);
+        }
+
+        [Fact]
+        public void ListarMetasPaginado_PorValorDecrescente_DeveRepassarParaRepositorio()
+        {
+            // Arrange
+            repositorioMockado.Setup(r => r.ListarMetasPaginado(null, "valorobjetivo", false, 1, 10)).Returns(new ResultadoPaginado<MetaFinanceira> { Pagina = 1, TamanhoPagina = 10 });
+
+            // Act
+            servico.ListarMetasPaginado(null, "ValorObjetivo", "DESC", 1);
+
+            // Assert
+            repositorioMockado.Verify(r => r.ListarMetasPaginado(null, "valorobjetivo", false, 1, 10), Times.Once);
+        }
+
+        [Fact]
+        public void ListarMetasPaginado_ComPaginaZero_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarMetasPaginado(null, null, null, 0));
+            Assert.Equal("A página deve ser maior ou igual a 1.", excecao.Message);
+        }
+
+        [Fact]
+        public void ListarMetasPaginado_ComCampoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarMetasPaginado(null, "valorEconomizado", null, 1));
+            Assert.Equal("Campo de ordenação inválido. Use: nome ou valorObjetivo.", excecao.Message);
+        }
+
+        [Fact]
+        public void ListarMetasPaginado_ComUsuarioInexistente_DeveLancarExcecao()
+        {
+            // Arrange
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(999)).Returns((Usuario?)null);
+
+            // Act & Assert
+            var excecao = Assert.Throws<KeyNotFoundException>(() => servico.ListarMetasPaginado(999, null, null, 1));
+            Assert.Equal("Usuário não encontrado.", excecao.Message);
+        }
 
 
         [Fact]

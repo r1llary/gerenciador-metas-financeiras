@@ -2,6 +2,7 @@
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Models;
 using Microsoft.Extensions.Logging;
 
 
@@ -9,6 +10,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 {
     public class MetaFinanceiraService
     {
+        private const int TamanhoPagina = 10;
         private readonly IMetaFinanceiraRepository repository;
         private readonly IUsuarioRepository usuarioRepository;
         private readonly ITransacaoRepository transacaoRepository;
@@ -67,6 +69,54 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
+        public ResultadoPaginado<MetaFinanceira> ListarMetasPaginado(long? usuarioId, string? ordenarPor, string? direcao, int pagina)
+        {
+            try
+            {
+                if (pagina < 1)
+                {
+                    throw new ArgumentException("A página deve ser maior ou igual a 1.");
+                }
+
+                string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "nome" : ordenarPor.Trim().ToLower();
+
+                if (campo != "nome" && campo != "valorobjetivo")
+                {
+                    throw new ArgumentException("Campo de ordenação inválido. Use: nome ou valorObjetivo.");
+                }
+
+                string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
+
+                if (sentido != "asc" && sentido != "desc")
+                {
+                    throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
+                }
+
+                if (usuarioId != null)
+                {
+                    Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId.Value);
+
+                    if (usuario == null)
+                    {
+                        throw new KeyNotFoundException("Usuário não encontrado.");
+                    }
+                }
+
+                logger.LogDebug("Listando metas paginadas. Página {Pagina}, ordenação {Campo} {Sentido}.", pagina, campo, sentido);
+
+                ResultadoPaginado<MetaFinanceira> resultado = repository.ListarMetasPaginado(usuarioId, campo, sentido == "asc", pagina, TamanhoPagina);
+
+                logger.LogInformation("Listagem paginada de metas concluída. {Quantidade} de {Total} registros retornados.", resultado.Itens.Count, resultado.TotalRegistros);
+
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao listar metas paginadas: {MensagemErro}", ex.Message);
+                throw;
+            }
+        }
+
 
         public MetaFinanceira ConsultarMeta(long id){
             try{

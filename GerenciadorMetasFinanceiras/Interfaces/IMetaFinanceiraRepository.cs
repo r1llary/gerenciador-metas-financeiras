@@ -1,4 +1,5 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Models;
 
 namespace GerenciadorMetasFinanceiras.Core.Interfaces
 {
@@ -7,7 +8,7 @@ namespace GerenciadorMetasFinanceiras.Core.Interfaces
         List<MetaFinanceira> ListarMetas();
 
         List<MetaFinanceira> ListarMetasPorUsuario(long usuarioId);
-
+        ResultadoPaginado<MetaFinanceira> ListarMetasPaginado(long? usuarioId, string ordenarPor, bool crescente, int pagina, int tamanhoPagina);
         MetaFinanceira? ConsultarMeta(long id);
 
         void CadastrarMeta(MetaFinanceira meta);
