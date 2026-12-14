@@ -1,9 +1,10 @@
 ﻿
-using Microsoft.AspNetCore.Mvc;
-using GerenciadorMetasFinanceiras.Core.Models.Requests;
-using GerenciadorMetasFinanceiras.Core.Services;
-using GerenciadorMetasFinanceiras.Core.Models.Responses;
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Models;
+using GerenciadorMetasFinanceiras.Core.Models.Requests;
+using GerenciadorMetasFinanceiras.Core.Models.Responses;
+using GerenciadorMetasFinanceiras.Core.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
@@ -18,18 +19,37 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<MetaFinanceiraResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarMetas([FromQuery] long? usuarioId)
+        public IActionResult ListarMetas([FromQuery] long? usuarioId, [FromQuery] int? pagina, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
         {
-            List<MetaFinanceiraResponse> respostas = service.ListarMetas(usuarioId)
-                .Select(ConverterParaResposta)
-                .ToList();
+            if (pagina == null)
+            {
+                List<MetaFinanceiraResponse> respostas = service.ListarMetas(usuarioId)
+                    .Select(ConverterParaResposta)
+                    .ToList();
+
+                return Ok(new
+                {
+                    message = "Metas financeiras listadas com sucesso.",
+                    dados = respostas
+                });
+            }
+
+            ResultadoPaginado<MetaFinanceira> resultado = service.ListarMetasPaginado(usuarioId, ordenarPor, direcao, pagina.Value);
 
             return Ok(new
             {
                 message = "Metas financeiras listadas com sucesso.",
-                dados = respostas
+                dados = resultado.Itens.Select(ConverterParaResposta).ToList(),
+                paginacao = new
+                {
+                    pagina = resultado.Pagina,
+                    tamanhoPagina = resultado.TamanhoPagina,
+                    totalRegistros = resultado.TotalRegistros,
+                    totalPaginas = resultado.TotalPaginas
+                }
             });
         }
 
