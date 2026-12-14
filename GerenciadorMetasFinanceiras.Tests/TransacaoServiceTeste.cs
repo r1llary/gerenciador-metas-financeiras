@@ -1,6 +1,7 @@
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,6 +41,46 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         #region ListarTransacoesPorMeta
+
+        [Fact]
+        public void ListarExtratoPorMeta_ComDepositosERetiradas_DeveCalcularSaldoAcumulado()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+        new Transacao(metaId, TipoTransacao.Deposito, 500m){ Id = 1 },
+        new Transacao(metaId, TipoTransacao.Deposito, 300m){ Id = 2 },
+        new Transacao(metaId, TipoTransacao.Retirada, 200m){ Id = 3 }
+    };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+
+            // Act
+            List<ItemExtrato> extrato = servico.ListarExtratoPorMeta(metaId);
+
+            // Assert
+            Assert.Equal(3, extrato.Count);
+            Assert.Equal(500m, extrato[0].SaldoApos);
+            Assert.Equal(800m, extrato[1].SaldoApos);
+            Assert.Equal(600m, extrato[2].SaldoApos);
+        }
+
+        [Fact]
+        public void ListarExtratoPorMeta_SemTransacoes_DeveRetornarListaVazia()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = metaId };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(new List<Transacao>());
+
+            // Act
+            List<ItemExtrato> extrato = servico.ListarExtratoPorMeta(metaId);
+
+            // Assert
+            Assert.Empty(extrato);
+        }
 
         [Fact]
         public void ListarTransacoesPorMeta_QuandoTemTransacoes_DeveRetornarLista(){

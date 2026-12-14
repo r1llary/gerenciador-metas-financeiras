@@ -22,9 +22,13 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
         public IActionResult ListarTransacoes(long metaFinanceiraId){
             List<TransacaoResponse> respostas =
-                service.ListarTransacoesPorMeta(metaFinanceiraId)
-                    .Select(ConverterParaResposta)
-                    .ToList();
+    service.ListarExtratoPorMeta(metaFinanceiraId)
+        .Select(item => {
+            TransacaoResponse resposta = ConverterParaResposta(item.Transacao);
+            resposta.SaldoApos = item.SaldoApos;
+            return resposta;
+        })
+        .ToList();
 
             return Ok(new{
                 message = "Transações listadas com sucesso.",
