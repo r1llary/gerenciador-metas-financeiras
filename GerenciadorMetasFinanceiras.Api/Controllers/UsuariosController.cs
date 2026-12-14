@@ -2,6 +2,7 @@
 using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Models.Responses;
 using GerenciadorMetasFinanceiras.Core.Services;
+using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
@@ -17,17 +18,36 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(List<UsuarioResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarUsuarios([FromQuery] string? busca)
+        public IActionResult ListarUsuarios([FromQuery] string? busca, [FromQuery] int? pagina, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
         {
-            List<UsuarioResponse> respostas = service.ListarUsuarios(busca)
-                .Select(ConverterParaResposta)
-                .ToList();
+            if (pagina == null)
+            {
+                List<UsuarioResponse> respostas = service.ListarUsuarios(busca)
+                    .Select(ConverterParaResposta)
+                    .ToList();
+
+                return Ok(new
+                {
+                    message = "Usuários listados com sucesso.",
+                    dados = respostas
+                });
+            }
+
+            ResultadoPaginado<Usuario> resultado = service.ListarUsuariosPaginado(busca, ordenarPor, direcao, pagina.Value);
 
             return Ok(new
             {
                 message = "Usuários listados com sucesso.",
-                dados = respostas
+                dados = resultado.Itens.Select(ConverterParaResposta).ToList(),
+                paginacao = new
+                {
+                    pagina = resultado.Pagina,
+                    tamanhoPagina = resultado.TamanhoPagina,
+                    totalRegistros = resultado.TotalRegistros,
+                    totalPaginas = resultado.TotalPaginas
+                }
             });
         }
 

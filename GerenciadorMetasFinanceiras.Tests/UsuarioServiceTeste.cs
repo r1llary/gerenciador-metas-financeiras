@@ -1,6 +1,7 @@
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Services;
+using GerenciadorMetasFinanceiras.Core.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -24,6 +25,64 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         #region ListarUsuarios
+
+        [Fact]
+        public void ListarUsuariosPaginado_ComParametrosValidos_DeveRetornarPagina()
+        {
+            // Arrange
+            var resultadoEsperado = new ResultadoPaginado<Usuario>
+            {
+                Itens = new List<Usuario> { new Usuario("Ana", "ana@email.com") { Id = 1 } },
+                TotalRegistros = 11,
+                Pagina = 2,
+                TamanhoPagina = 10
+            };
+            repositorioMockado.Setup(r => r.ListarUsuariosPaginado(null, "nome", true, 2, 10)).Returns(resultadoEsperado);
+
+            // Act
+            var resultado = servico.ListarUsuariosPaginado(null, null, null, 2);
+
+            // Assert
+            Assert.Single(resultado.Itens);
+            Assert.Equal(2, resultado.TotalPaginas);
+        }
+
+        [Fact]
+        public void ListarUsuariosPaginado_ComOrdenacaoDecrescentePorEmail_DeveRepassarParaRepositorio()
+        {
+            // Arrange
+            repositorioMockado.Setup(r => r.ListarUsuariosPaginado(null, "email", false, 1, 10)).Returns(new ResultadoPaginado<Usuario> { Pagina = 1, TamanhoPagina = 10 });
+
+            // Act
+            servico.ListarUsuariosPaginado(null, "Email", "DESC", 1);
+
+            // Assert
+            repositorioMockado.Verify(r => r.ListarUsuariosPaginado(null, "email", false, 1, 10), Times.Once);
+        }
+
+        [Fact]
+        public void ListarUsuariosPaginado_ComPaginaZero_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarUsuariosPaginado(null, null, null, 0));
+            Assert.Equal("A página deve ser maior ou igual a 1.", excecao.Message);
+        }
+
+        [Fact]
+        public void ListarUsuariosPaginado_ComCampoDeOrdenacaoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarUsuariosPaginado(null, "senha", null, 1));
+            Assert.Equal("Campo de ordenação inválido. Use: nome, email ou dataCriacao.", excecao.Message);
+        }
+
+        [Fact]
+        public void ListarUsuariosPaginado_ComDirecaoInvalida_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ListarUsuariosPaginado(null, null, "cima", 1));
+            Assert.Equal("Direção de ordenação inválida. Use: asc ou desc.", excecao.Message);
+        }
 
         [Fact]
         public void ListarUsuarios_ComBusca_DevePesquisarPeloTermo()

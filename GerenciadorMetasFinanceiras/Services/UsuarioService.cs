@@ -1,14 +1,18 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Models;
 using Microsoft.Extensions.Logging;
 using System.Text.RegularExpressions;
 
 namespace GerenciadorMetasFinanceiras.Core.Services
 {
     public class UsuarioService{
+
+        private const int TamanhoPagina = 10;
         private readonly IUsuarioRepository usuarioRepository;
         private readonly IMetaFinanceiraRepository metaFinanceiraRepository;
         private readonly ILogger<UsuarioService> logger;
+        
 
         public UsuarioService(IUsuarioRepository usuarioRepository, IMetaFinanceiraRepository metaFinanceiraRepository, ILogger<UsuarioService> logger){
             this.usuarioRepository = usuarioRepository;
@@ -65,6 +69,42 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
+        public ResultadoPaginado<Usuario> ListarUsuariosPaginado(string? busca, string? ordernarPor, string? direcao, int pagina)
+        {
+            try
+            {
+                if (pagina < 1)
+                {
+                    throw new ArgumentException("A página deve ser maior ou igual a 1.");
+                }
+
+                string campo = string.IsNullOrWhiteSpace(ordernarPor) ? "nome" : ordernarPor.Trim().ToLower();
+
+                if (campo != "nome" && campo != "email" && campo != "datacriacao")
+                {
+                    throw new ArgumentException("Campo de ordenação inválido. Use: nome, email ou dataCriacao.");
+                }
+
+                string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
+
+                if (sentido != "asc" && sentido != "desc")
+                {
+                    throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
+                }
+                logger.LogDebug("Listando usuários paginados. Página {Pagina}, Ordenação: {Campo} {Sentido}", pagina, campo, sentido);
+
+                ResultadoPaginado<Usuario> resultado = usuarioRepository.ListarUsuariosPaginado(busca?.Trim(), campo, sentido == "asc", pagina, TamanhoPagina);
+                
+                logger.LogInformation("Listagem de usuários paginados concluída. {Quantidade} de {Total}    registros retornados.", resultado.Itens.Count, resultado.TotalRegistros);
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao listar usuários paginados: {MensagemErro}", ex.Message);
+                throw;
+            }
+        }
+
         public Usuario ConsultarUsuario(long id){
             try{
                 logger.LogDebug("Consultando usuário {UsuarioId} no banco de dados.", id);
@@ -85,6 +125,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
+       
         public Usuario CadastrarUsuario(string nome, string email){
             try{
                 logger.LogDebug("Iniciando cadastro de usuário.");

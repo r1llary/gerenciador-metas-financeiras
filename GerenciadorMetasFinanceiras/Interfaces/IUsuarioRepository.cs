@@ -1,5 +1,6 @@
 ﻿
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Models;
 
 namespace GerenciadorMetasFinanceiras.Core.Interfaces
 {
@@ -8,6 +9,8 @@ namespace GerenciadorMetasFinanceiras.Core.Interfaces
         List<Usuario> ListarUsuarios();
 
         List<Usuario> PesquisarUsuarios(string termo);
+
+        ResultadoPaginado<Usuario> ListarUsuariosPaginado(string? busca, string ordenarPor, bool crescente, int pagina, int tamanhoPagina);
         Usuario? ConsultarUsuario(long id);
 
         Usuario? ConsultarUsuarioPorEmail(string email);
