@@ -9,6 +9,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 {
     public class TransacaoService
     {
+        private const int TamanhoPagina = 10;
         private readonly ITransacaoRepository transacaoRepository;
         private readonly IMetaFinanceiraRepository metaFinanceiraRepository;
         private readonly MetaFinanceiraService metaFinanceiraService;
@@ -78,6 +79,61 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Erro ao montar o extrato da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
+                throw;
+            }
+        }
+
+        public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina)
+        {
+            try
+            {
+                if (pagina < 1)
+                {
+                    throw new ArgumentException("A página deve ser maior ou igual a 1.");
+                }
+
+                string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
+
+                if (campo != "data" && campo != "valor")
+                {
+                    throw new ArgumentException("Campo de ordenação inválido. Use: data ou valor.");
+                }
+
+                string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
+
+                if (sentido != "asc" && sentido != "desc")
+                {
+                    throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
+                }
+
+                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+
+                IEnumerable<ItemExtrato> ordenado = campo switch
+                {
+                    "valor" => sentido == "asc"
+                        ? extrato.OrderBy(i => i.Transacao.Valor)
+                        : extrato.OrderByDescending(i => i.Transacao.Valor),
+                    _ => sentido == "asc"
+                        ? extrato.OrderBy(i => i.Transacao.Data).ThenBy(i => i.Transacao.Id)
+                        : extrato.OrderByDescending(i => i.Transacao.Data).ThenByDescending(i => i.Transacao.Id)
+                };
+
+                List<ItemExtrato> itens = ordenado
+                    .Skip((pagina - 1) * TamanhoPagina)
+                    .Take(TamanhoPagina)
+                    .ToList();
+
+                return new ResultadoPaginado<ItemExtrato>
+                {
+                    Itens = itens,
+                    TotalRegistros = extrato.Count,
+                    Pagina = pagina,
+                    TamanhoPagina = TamanhoPagina
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao listar o extrato paginado da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
                 throw;
             }
         }
