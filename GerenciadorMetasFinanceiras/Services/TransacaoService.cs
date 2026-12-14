@@ -1,6 +1,7 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
+using GerenciadorMetasFinanceiras.Core.Models;
 using Microsoft.Extensions.Logging;
 
 
@@ -38,6 +39,45 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
             catch (Exception ex){
                 logger.LogError(ex, "Erro ao listar transações da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
+                throw;
+            }
+        }
+
+        public List<ItemExtrato> ListarExtratoPorMeta(long metaFinanceiraId)
+        {
+            try
+            {
+                List<Transacao> transacoes = ListarTransacoesPorMeta(metaFinanceiraId)
+                    .OrderBy(t => t.Data)
+                    .ThenBy(t => t.Id)
+                    .ToList();
+
+                List<ItemExtrato> extrato = new List<ItemExtrato>();
+                decimal saldo = 0;
+
+                foreach (Transacao transacao in transacoes)
+                {
+                    if (transacao.Tipo == TipoTransacao.Deposito)
+                    {
+                        saldo += transacao.Valor;
+                    }
+                    else
+                    {
+                        saldo -= transacao.Valor;
+                    }
+
+                    extrato.Add(new ItemExtrato
+                    {
+                        Transacao = transacao,
+                        SaldoApos = saldo
+                    });
+                }
+
+                return extrato;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao montar o extrato da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
                 throw;
             }
         }

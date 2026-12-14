@@ -9,5 +9,7 @@ namespace GerenciadorMetasFinanceiras.Core.Models.Responses
         public TipoTransacao Tipo { get; set; }
         public decimal Valor { get; set; }
         public DateTime Data { get; set; }
+
+        public decimal SaldoApos { get; set; }
     }
 }
