@@ -69,7 +69,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public ResultadoPaginado<Usuario> ListarUsuariosPaginado(string? busca, string? ordernarPor, string? direcao, int pagina)
+        public ResultadoPaginado<Usuario> ListarUsuariosPaginado(string? busca, string? ordenarPor, string? direcao, int pagina)
         {
             try
             {
@@ -78,7 +78,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                     throw new ArgumentException("A página deve ser maior ou igual a 1.");
                 }
 
-                string campo = string.IsNullOrWhiteSpace(ordernarPor) ? "nome" : ordernarPor.Trim().ToLower();
+                string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "nome" : ordenarPor.Trim().ToLower();
 
                 if (campo != "nome" && campo != "email" && campo != "datacriacao")
                 {
