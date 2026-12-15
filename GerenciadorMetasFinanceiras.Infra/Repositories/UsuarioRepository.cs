@@ -36,7 +36,7 @@ namespace GerenciadorMetasFinanceiras.Infra.Repositories
                 query = ordenarPor switch
                 {
                     "email" => crescente ? query.OrderBy(u => u.Email.ToLower()) : query.OrderByDescending(u => u.Email.ToLower()),
-                    "dataCriacao" => crescente ? query.OrderBy(u => u.DataCriacao) : query.OrderByDescending(u => u.DataCriacao),
+                    "datacriacao" => crescente ? query.OrderBy(u => u.DataCriacao) : query.OrderByDescending(u => u.DataCriacao),
                     _ => crescente ? query.OrderBy(u => u.Nome.ToLower()) : query.OrderByDescending(u => u.Nome.ToLower())
                 };
 
