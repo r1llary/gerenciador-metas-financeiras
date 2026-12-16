@@ -6,6 +6,7 @@ using GerenciadorMetasFinanceiras.Core.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using System.Text;
 using Xunit;
 
 namespace GerenciadorMetasFinanceiras.Tests{
@@ -41,6 +42,41 @@ namespace GerenciadorMetasFinanceiras.Tests{
         }
 
         #region ListarTransacoesPorMeta
+        [Fact]
+        public void ExportarExtratoCsv_DeveGerarCabecalhoETransacaoETransacaoesComSaldo()
+        {
+            // Arrange
+
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 100000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+                new Transacao(metaId, TipoTransacao.Deposito, 100m){ Id = 1 },
+                new Transacao(metaId, TipoTransacao.Retirada, 30m){ Id = 2 }
+            };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+
+            // Act
+            byte[] arquivo =servico.ExportarExtratoCsv(metaId, null, null);
+
+            // Assert
+            string conteudo = Encoding.UTF8.GetString(arquivo).TrimStart('\uFEFF');
+            string[] linhas = conteudo.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(3, linhas.Length);
+            Assert.Equal("Tipo;Valor;Data;Saldo", linhas[0]);
+            Assert.StartsWith("Depósito;100,00;", linhas[1]);
+            Assert.EndsWith(";100,00", linhas[1]);
+            Assert.StartsWith("Retirada;30,00;", linhas[2]);
+            Assert.EndsWith(";70,00", linhas[2]);
+        }
+
+        [Fact]
+        public void ExportarExtratoCsv_ComCampoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ExportarExtratoCsv(1, "tipo", null));
+            Assert.Equal("Campo de ordenação inválido. Use: data ou valor.", excecao.Message);
+        }
 
         [Fact]
         public void ListarExtratoPaginado_Pagina2_DeveManterSaldoAcumulado()

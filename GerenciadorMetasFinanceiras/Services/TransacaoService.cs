@@ -2,7 +2,10 @@
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Models;
+using GerenciadorMetasFinanceiras.Core.Utils;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+using System.Text;
 
 
 namespace GerenciadorMetasFinanceiras.Core.Services
@@ -91,38 +94,12 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 {
                     throw new ArgumentException("A página deve ser maior ou igual a 1.");
                 }
-
-                string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
-
-                if (campo != "data" && campo != "valor")
-                {
-                    throw new ArgumentException("Campo de ordenação inválido. Use: data ou valor.");
-                }
-
-                string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
-
-                if (sentido != "asc" && sentido != "desc")
-                {
-                    throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
-                }
-
+                (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
                 List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
-
-                IEnumerable<ItemExtrato> ordenado = campo switch
-                {
-                    "valor" => sentido == "asc"
-                        ? extrato.OrderBy(i => i.Transacao.Valor)
-                        : extrato.OrderByDescending(i => i.Transacao.Valor),
-                    _ => sentido == "asc"
-                        ? extrato.OrderBy(i => i.Transacao.Data).ThenBy(i => i.Transacao.Id)
-                        : extrato.OrderByDescending(i => i.Transacao.Data).ThenByDescending(i => i.Transacao.Id)
-                };
-
-                List<ItemExtrato> itens = ordenado
+                List<ItemExtrato> itens = OrdenarExtrato(extrato, campo, crescente)
                     .Skip((pagina - 1) * TamanhoPagina)
                     .Take(TamanhoPagina)
                     .ToList();
-
                 return new ResultadoPaginado<ItemExtrato>
                 {
                     Itens = itens,
@@ -136,6 +113,59 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 logger.LogError(ex, "Erro ao listar o extrato paginado da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
                 throw;
             }
+        }
+        public byte[] ExportarExtratoCsv(long metaFinanceiraId, string? ordenarPor, string? direcao)
+        {
+            try
+            {
+                (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
+                logger.LogDebug("Exportando o extrato da meta financeira {MetaFinanceiraId} para CSV. Ordenação {Campo} {Crescente}.", metaFinanceiraId, campo, crescente);
+                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+                CultureInfo cultura = new CultureInfo("pt-BR");
+                StringBuilder csv = new StringBuilder();
+                csv.AppendLine("Tipo;Valor;Data;Saldo");
+                foreach (ItemExtrato item in OrdenarExtrato(extrato, campo, crescente))
+                {
+                    string tipo = item.Transacao.Tipo == TipoTransacao.Deposito ? "Depósito" : "Retirada";
+                    string valor = item.Transacao.Valor.ToString("F2", cultura);
+                    string data = item.Transacao.Data.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+                    string saldo = item.SaldoApos.ToString("F2", cultura);
+                    csv.AppendLine($"{tipo};{valor};{data};{saldo}");
+                }
+                logger.LogInformation("Exportação do extrato da meta financeira {MetaFinanceiraId} concluída. {Quantidade} registros exportados.", metaFinanceiraId, extrato.Count);
+                return UtilitarioCsv.ConverterParaBytes(csv);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao exportar o extrato da meta financeira {MetaFinanceiraId}: {MensagemErro}", metaFinanceiraId, ex.Message);
+                throw;
+            }
+        }
+        private (string campo, bool crescente) ValidarOrdenacao(string? ordenarPor, string? direcao)
+        {
+            string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
+            if (campo != "data" && campo != "valor")
+            {
+                throw new ArgumentException("Campo de ordenação inválido. Use: data ou valor.");
+            }
+            string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
+            if (sentido != "asc" && sentido != "desc")
+            {
+                throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
+            }
+            return (campo, sentido == "asc");
+        }
+        private IEnumerable<ItemExtrato> OrdenarExtrato(List<ItemExtrato> extrato, string campo, bool crescente)
+        {
+            return campo switch
+            {
+                "valor" => crescente
+                    ? extrato.OrderBy(i => i.Transacao.Valor)
+                    : extrato.OrderByDescending(i => i.Transacao.Valor),
+                _ => crescente
+                    ? extrato.OrderBy(i => i.Transacao.Data).ThenBy(i => i.Transacao.Id)
+                    : extrato.OrderByDescending(i => i.Transacao.Data).ThenByDescending(i => i.Transacao.Id)
+            };
         }
 
         public Transacao RegistrarTransacao(long metaFinanceiraId, TipoTransacao tipo, decimal valor){
