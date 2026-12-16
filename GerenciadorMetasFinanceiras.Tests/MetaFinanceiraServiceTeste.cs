@@ -64,6 +64,8 @@ namespace GerenciadorMetasFinanceiras.Tests
             var excecao = Assert.Throws<ArgumentException>(() => servico.ExportarMetasCsv(null, "usuario", null));
             Assert.Equal("Campo de ordenação inválido. Use: nome ou valorObjetivo.", excecao.Message);
         }
+
+        [Fact]
         public void ListarMetasPaginado_ComParametrosPadrao_DeveRepassarNomeCrescenteETamanho10()
         {
             // Arrange

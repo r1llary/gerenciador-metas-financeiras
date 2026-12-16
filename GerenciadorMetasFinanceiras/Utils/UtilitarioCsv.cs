@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GerenciadorMetasFinanceiras.Core.Utils
 {
-    public class UtilitarioCsv
+    public static class UtilitarioCsv
     {
         public static string EscaparCampo(string valor)
         {
