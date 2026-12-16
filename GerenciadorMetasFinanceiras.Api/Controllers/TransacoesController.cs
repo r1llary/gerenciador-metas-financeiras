@@ -54,7 +54,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         [HttpGet("exportar")]
-        [ProducesResponseType(typeof(List<TransacaoResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
