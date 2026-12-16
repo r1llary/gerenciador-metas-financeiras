@@ -1,6 +1,7 @@
 ﻿using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Models;
+using GerenciadorMetasFinanceiras.Core.Utils;
 using Microsoft.Extensions.Logging;
 using System.Text.RegularExpressions;
 using System.Text;
@@ -125,17 +126,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 csv.AppendLine("Nome;E-mail;Ativo;Data de criação");
                 foreach (Usuario usuario in usuarios)
                 {
-                    string nome = EscaparCampoCsv(usuario.Nome);
-                    string email = EscaparCampoCsv(usuario.Email);
+                    string nome = UtilitarioCsv.EscaparCampo(usuario.Nome);
+                    string email = UtilitarioCsv.EscaparCampo(usuario.Email);
                     string ativo = usuario.Ativo ? "Sim" : "Não";
                     string dataCriacao = usuario.DataCriacao.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
                     csv.AppendLine($"{nome};{email};{ativo};{dataCriacao}");
                 }
 
-                byte[] marcadorUtf8 = Encoding.UTF8.GetPreamble();
-                byte[] conteudo = Encoding.UTF8.GetBytes(csv.ToString());
                 logger.LogInformation("Exportação de usuários para CSV concluída. {Quantidade} registros exportados.", usuarios.Count);
-                return marcadorUtf8.Concat(conteudo).ToArray();
+                return UtilitarioCsv.ConverterParaBytes(csv);
             }
             catch (Exception ex)
             {
@@ -145,14 +144,6 @@ namespace GerenciadorMetasFinanceiras.Core.Services
 
         }
 
-        private string EscaparCampoCsv(string valor)
-        {
-            if (valor.Contains(';') || valor.Contains('"') || valor.Contains('\n') || valor.Contains('\r'))
-            {
-               return $"\"{valor.Replace("\"", "\"\"")}\"";
-            }
-            return valor;
-        }
         public Usuario ConsultarUsuario(long id){
             try{
                 logger.LogDebug("Consultando usuário {UsuarioId} no banco de dados.", id);
