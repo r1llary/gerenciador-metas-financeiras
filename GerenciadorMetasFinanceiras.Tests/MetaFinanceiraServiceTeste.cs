@@ -6,6 +6,7 @@ using GerenciadorMetasFinanceiras.Core.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using System.Text;
 using Xunit;
 
 namespace GerenciadorMetasFinanceiras.Tests
@@ -30,6 +31,39 @@ namespace GerenciadorMetasFinanceiras.Tests
         #region ListarMetas
 
         [Fact]
+        public void ExportarMetasCsv_DeveGerarCabecalhoEMetasComValorEconomizado()
+        {
+            // Arrange
+            long metaId = 1;
+            var resultado = new ResultadoPaginado<MetaFinanceira>
+            {
+                Itens = new List<MetaFinanceira> { new MetaFinanceira("Viagem", 5000m, 1) { Id = metaId } },
+                TotalRegistros = 1,
+                Pagina = 1,
+                TamanhoPagina = int.MaxValue
+            };
+            var transacoes = new List<Transacao>
+   {
+       new Transacao(metaId, TipoTransacao.Deposito, 1000m) { Id = 1 }
+   };
+            repositorioMockado.Setup(r => r.ListarMetasPaginado(null, "nome", true, 1, int.MaxValue)).Returns(resultado);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+            // Act
+            byte[] arquivo = servico.ExportarMetasCsv(null, null, null);
+            // Assert
+            string conteudo = Encoding.UTF8.GetString(arquivo).TrimStart('\uFEFF');
+            string[] linhas = conteudo.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(2, linhas.Length);
+            Assert.Equal("Nome;Valor objetivo;Valor economizado", linhas[0]);
+            Assert.Equal("Viagem;5000,00;1000,00", linhas[1]);
+        }
+        [Fact]
+        public void ExportarMetasCsv_ComCampoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ExportarMetasCsv(null, "usuario", null));
+            Assert.Equal("Campo de ordenação inválido. Use: nome ou valorObjetivo.", excecao.Message);
+        }
         public void ListarMetasPaginado_ComParametrosPadrao_DeveRepassarNomeCrescenteETamanho10()
         {
             // Arrange

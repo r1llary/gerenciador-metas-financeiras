@@ -3,7 +3,11 @@ using GerenciadorMetasFinanceiras.Core.Domain.Entities;
 using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Models;
+using GerenciadorMetasFinanceiras.Core.Utils;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+using System.Text;
 
 
 namespace GerenciadorMetasFinanceiras.Core.Services
@@ -77,37 +81,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 {
                     throw new ArgumentException("A página deve ser maior ou igual a 1.");
                 }
-
-                string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "nome" : ordenarPor.Trim().ToLower();
-
-                if (campo != "nome" && campo != "valorobjetivo")
-                {
-                    throw new ArgumentException("Campo de ordenação inválido. Use: nome ou valorObjetivo.");
-                }
-
-                string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
-
-                if (sentido != "asc" && sentido != "desc")
-                {
-                    throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
-                }
-
-                if (usuarioId != null)
-                {
-                    Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId.Value);
-
-                    if (usuario == null)
-                    {
-                        throw new KeyNotFoundException("Usuário não encontrado.");
-                    }
-                }
-
-                logger.LogDebug("Listando metas paginadas. Página {Pagina}, ordenação {Campo} {Sentido}.", pagina, campo, sentido);
-
-                ResultadoPaginado<MetaFinanceira> resultado = repository.ListarMetasPaginado(usuarioId, campo, sentido == "asc", pagina, TamanhoPagina);
-
+                (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
+                ValidarUsuarioInformado(usuarioId);
+                logger.LogDebug("Listando metas paginadas. Página {Pagina}, ordenação {Campo} {Crescente}.", pagina, campo, crescente);
+                ResultadoPaginado<MetaFinanceira> resultado = repository.ListarMetasPaginado(usuarioId, campo, crescente, pagina, TamanhoPagina);
                 logger.LogInformation("Listagem paginada de metas concluída. {Quantidade} de {Total} registros retornados.", resultado.Itens.Count, resultado.TotalRegistros);
-
                 return resultado;
             }
             catch (Exception ex)
@@ -116,7 +94,58 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
-
+        public byte[] ExportarMetasCsv(long? usuarioId, string? ordenarPor, string? direcao)
+        {
+            try
+            {
+                (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
+                ValidarUsuarioInformado(usuarioId);
+                logger.LogDebug("Exportando metas para CSV. Ordenação {Campo} {Crescente}.", campo, crescente);
+                List<MetaFinanceira> metas = repository.ListarMetasPaginado(usuarioId, campo, crescente, 1, int.MaxValue).Itens;
+                CultureInfo cultura = new CultureInfo("pt-BR");
+                StringBuilder csv = new StringBuilder();
+                csv.AppendLine("Nome;Valor objetivo;Valor economizado");
+                foreach (MetaFinanceira meta in metas)
+                {
+                    string nome = UtilitarioCsv.EscaparCampo(meta.Nome);
+                    string valorObjetivo = meta.ValorObjetivo.ToString("F2", cultura);
+                    string valorEconomizado = CalcularValorEconomizado(meta.Id).ToString("F2", cultura);
+                    csv.AppendLine($"{nome};{valorObjetivo};{valorEconomizado}");
+                }
+                logger.LogInformation("Exportação de metas para CSV concluída. {Quantidade} registros exportados.", metas.Count);
+                return UtilitarioCsv.ConverterParaBytes(csv);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Erro ao exportar metas para CSV: {MensagemErro}", ex.Message);
+                throw;
+            }
+        }
+        private (string campo, bool crescente) ValidarOrdenacao(string? ordenarPor, string? direcao)
+        {
+            string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "nome" : ordenarPor.Trim().ToLower();
+            if (campo != "nome" && campo != "valorobjetivo")
+            {
+                throw new ArgumentException("Campo de ordenação inválido. Use: nome ou valorObjetivo.");
+            }
+            string sentido = string.IsNullOrWhiteSpace(direcao) ? "asc" : direcao.Trim().ToLower();
+            if (sentido != "asc" && sentido != "desc")
+            {
+                throw new ArgumentException("Direção de ordenação inválida. Use: asc ou desc.");
+            }
+            return (campo, sentido == "asc");
+        }
+        private void ValidarUsuarioInformado(long? usuarioId)
+        {
+            if (usuarioId != null)
+            {
+                Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId.Value);
+                if (usuario == null)
+                {
+                    throw new KeyNotFoundException("Usuário não encontrado.");
+                }
+            }
+        }
 
         public MetaFinanceira ConsultarMeta(long id){
             try{

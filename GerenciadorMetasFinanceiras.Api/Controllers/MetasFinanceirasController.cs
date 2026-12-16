@@ -53,6 +53,17 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             });
         }
 
+        [HttpGet("exportar")]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status404NotFound)]
+        public IActionResult ExportarMetas([FromQuery] long? usuarioId, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        {
+            byte[] arquivo = service.ExportarMetasCsv(usuarioId, ordenarPor, direcao);
+            return File(arquivo, "text/csv; charset=utf-8", "metas.csv");
+        }
+
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(MetaFinanceiraResponse), StatusCodes.Status500InternalServerError)]
