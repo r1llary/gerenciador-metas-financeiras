@@ -4,6 +4,7 @@ using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Core.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Text;
 using Moq;
 using Xunit;
 
@@ -25,6 +26,67 @@ namespace GerenciadorMetasFinanceiras.Tests
         }
 
         #region ListarUsuarios
+
+        [Fact]
+        public void ExportarUsuariosCsv_DeveGerarCabecalhoEUsuarios()
+        {
+            // Arrange
+            var resultado = new ResultadoPaginado<Usuario>
+            {
+                Itens = new List<Usuario>
+                 {
+                      new Usuario("Ana", "ana@email.com") { Id = 1 } },
+                TotalRegistros = 1,
+                Pagina = 1,
+                TamanhoPagina = int.MaxValue
+            };
+
+            repositorioMockado.Setup(r => r.ListarUsuariosPaginado(null, "nome", true, 1, int.MaxValue)).Returns(resultado);
+
+            // Act
+            byte[] arquivo = servico.ExportarUsuariosCsv(null, null, null);
+
+            // Assert
+            string conteudo = Encoding.UTF8.GetString(arquivo).TrimStart('\uFEFF');
+            string[] linhas = conteudo.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+            Assert.Equal(2, linhas.Length);
+            Assert.Equal("Nome;E-mail;Ativo;Data de criação", linhas[0]);
+            Assert.StartsWith("Ana;ana@email.com;Sim;", linhas[1]);
+
+        }
+
+        [Fact]
+        public void ExportarUsuariosCsv_ComPontoEVirgulaNoNome_DeveColocarEntreAspas()
+        {
+            // Arrange
+            var resultado = new ResultadoPaginado<Usuario>
+            {
+                Itens = new List<Usuario>
+                 {
+                      new Usuario("Silva; Ana", "ana@email.com") { Id = 1 } },
+                TotalRegistros = 1,
+                Pagina = 1,
+                TamanhoPagina = int.MaxValue
+            };
+         
+            repositorioMockado.Setup(r => r.ListarUsuariosPaginado(null, "nome", true, 1, int.MaxValue)).Returns(resultado);
+
+            // Act
+            byte[] arquivo = servico.ExportarUsuariosCsv(null, null, null);
+
+            // Assert
+            string conteudo = Encoding.UTF8.GetString(arquivo);
+            Assert.Contains("\"Silva; Ana\";ana@email.com", conteudo);
+        }
+
+        [Fact]
+        public void ExportarUsuariosCsv_ComCampoInvalido_DeveLancarExcecao()
+        {
+            // Act & Assert
+            var excecao = Assert.Throws<ArgumentException>(() => servico.ExportarUsuariosCsv(null, "senha", null));
+            Assert.Equal("Campo de ordenação inválido. Use: nome, email ou dataCriacao.", excecao.Message);
+        }
 
         [Fact]
         public void ListarUsuariosPaginado_ComParametrosValidos_DeveRetornarPagina()

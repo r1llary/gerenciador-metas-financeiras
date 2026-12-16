@@ -4,6 +4,7 @@ using GerenciadorMetasFinanceiras.Core.Models.Responses;
 using GerenciadorMetasFinanceiras.Core.Services;
 using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using System.Runtime.InteropServices;
 
 namespace GerenciadorMetasFinanceiras.Api.Controllers
 {
@@ -50,6 +51,17 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 }
             });
         }
+
+        [HttpGet("exportar")]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status500InternalServerError)]
+        public IActionResult ExportarUsuarios([FromQuery] string? busca, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        {
+            byte[] arquivo = service.ExportarUsuariosCsv(busca, ordenarPor, direcao);
+            return File(arquivo, "text/csv; charset=utf-8", "usuarios.csv"); 
+        }
+
 
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status200OK)]
