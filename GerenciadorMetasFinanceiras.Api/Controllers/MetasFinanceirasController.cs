@@ -145,7 +145,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
             return new MetaFinanceiraResponse
             {
                 Id = meta.Id,
-                usuarioId = meta.UsuarioId,
+                UsuarioId = meta.UsuarioId,
                 NomeUsuario = service.ObterNomeDoUsuario(meta.UsuarioId),
                 Nome = meta.Nome,
                 ValorObjetivo = meta.ValorObjetivo,
