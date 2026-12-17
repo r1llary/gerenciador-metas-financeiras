@@ -103,13 +103,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 List<MetaFinanceira> metas = repository.ListarMetasPaginado(usuarioId, campo, crescente, 1, int.MaxValue).Itens;
                 CultureInfo cultura = new CultureInfo("pt-BR");
                 StringBuilder csv = new StringBuilder();
-                csv.AppendLine("Nome;Valor objetivo;Valor economizado");
+                csv.AppendLine("Usuario;Nome;Valor objetivo;Valor economizado");
                 foreach (MetaFinanceira meta in metas)
                 {
+                    string usuario = UtilitarioCsv.EscaparCampo(ObterNomeDoUsuario(meta.UsuarioId));
                     string nome = UtilitarioCsv.EscaparCampo(meta.Nome);
                     string valorObjetivo = meta.ValorObjetivo.ToString("F2", cultura);
                     string valorEconomizado = CalcularValorEconomizado(meta.Id).ToString("F2", cultura);
-                    csv.AppendLine($"{nome};{valorObjetivo};{valorEconomizado}");
+
+                    csv.AppendLine($"{usuario};{nome};{valorObjetivo};{valorEconomizado}");
                 }
                 logger.LogInformation("Exportação de metas para CSV concluída. {Quantidade} registros exportados.", metas.Count);
                 return UtilitarioCsv.ConverterParaBytes(csv);
@@ -197,6 +199,12 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             decimal percentual = Math.Floor(valorEconomizado / valorObjetivo * 100);
 
             return (int)Math.Min(percentual, 100);
+        }
+
+        public string ObterNomeDoUsuario(long usuarioId)
+        {
+            Usuario? usuario = usuarioRepository.ConsultarUsuario(usuarioId);
+            return usuario?.Nome ?? "Usuário não encontrado";
         }
 
         public MetaFinanceira CadastrarMeta(string nome,decimal valorObjetivo,long usuarioId){

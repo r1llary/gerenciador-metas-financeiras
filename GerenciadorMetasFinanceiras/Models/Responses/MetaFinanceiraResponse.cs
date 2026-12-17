@@ -8,5 +8,7 @@
         public decimal ValorEconomizado { get; set; }
         public bool Concluida { get; set; }
         public int PercentualProgresso { get; set; }
+        public long usuarioId { get; set; }
+        public string NomeUsuario { get; set; } = string.Empty;
     }
 }
