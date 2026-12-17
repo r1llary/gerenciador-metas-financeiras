@@ -183,6 +183,22 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             return saldo;
         }
 
+        public bool MetaEstaConcluida(decimal valorObjetivo, decimal valorEconomizado)
+        {
+            return valorEconomizado >= valorObjetivo;
+        }
+
+        public int CalcularPercentualProgresso(decimal valorObjetivo, decimal valorEconomizado)
+        {
+            if (valorObjetivo <=0)
+            {
+                return 0;
+            }
+            decimal percentual = Math.Floor(valorEconomizado / valorObjetivo * 100);
+
+            return (int)Math.Min(percentual, 100);
+        }
+
         public MetaFinanceira CadastrarMeta(string nome,decimal valorObjetivo,long usuarioId){
             try{
                 logger.LogDebug("Iniciando cadastro de meta financeira para o usuário {UsuarioId}.", usuarioId);
