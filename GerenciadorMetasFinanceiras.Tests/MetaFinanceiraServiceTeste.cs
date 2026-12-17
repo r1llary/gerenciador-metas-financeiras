@@ -47,6 +47,7 @@ namespace GerenciadorMetasFinanceiras.Tests
        new Transacao(metaId, TipoTransacao.Deposito, 1000m) { Id = 1 }
    };
             repositorioMockado.Setup(r => r.ListarMetasPaginado(null, "nome", true, 1, int.MaxValue)).Returns(resultado);
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(new Usuario("Ana", "ana@email.com") { Id = 1 });
             repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
             // Act
             byte[] arquivo = servico.ExportarMetasCsv(null, null, null);
@@ -54,8 +55,8 @@ namespace GerenciadorMetasFinanceiras.Tests
             string conteudo = Encoding.UTF8.GetString(arquivo).TrimStart('\uFEFF');
             string[] linhas = conteudo.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(2, linhas.Length);
-            Assert.Equal("Nome;Valor objetivo;Valor economizado", linhas[0]);
-            Assert.Equal("Viagem;5000,00;1000,00", linhas[1]);
+            Assert.Equal("Usuario;Nome;Valor objetivo;Valor economizado", linhas[0]);
+            Assert.Equal("Ana;Viagem;5000,00;1000,00", linhas[1]);
         }
         [Fact]
         public void ExportarMetasCsv_ComCampoInvalido_DeveLancarExcecao()
@@ -187,6 +188,32 @@ namespace GerenciadorMetasFinanceiras.Tests
         #endregion
 
         #region ConsultarMeta
+
+        [Fact]
+        public void ObterNomeDoUsuario_ComUsuarioExistente_DeveRetornarNome()
+        {
+            // Arrange
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(1)).Returns(new Usuario("Ana", "ana@email.com") { Id = 1 });
+
+            // Act
+            var resultado = servico.ObterNomeDoUsuario(1);
+
+            // Assert
+            Assert.Equal("Ana", resultado);
+        }
+
+        [Fact]
+        public void ObterNomeDoUsuario_ComUsuarioInexistente_DeveRetornarTextoPadrao()
+        {
+            //Arrange
+            repositorioUsuarioMockado.Setup(r => r.ConsultarUsuario(99)).Returns((Usuario?)null);
+
+            // Act
+            var resultado = servico.ObterNomeDoUsuario(99);
+
+            //Assert
+            Assert.Equal("Usuário não encontrado", resultado);
+        }
 
         [Fact]
         public void ConsultarMeta_QuandoMetaExiste_DeveRetornarMeta()
