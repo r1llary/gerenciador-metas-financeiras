@@ -221,6 +221,47 @@ namespace GerenciadorMetasFinanceiras.Tests
         #region CalcularValorEconomizado
 
         [Fact]
+        public void MetaEstaConcluida_ComValorEconomizadoIgualAoObjetivo_DeveRetornarVerdadeiro()
+        {
+            // Act
+            var resultado = servico.MetaEstaConcluida(1000m, 1000m);
+            // Assert
+            Assert.True(resultado);
+        }
+        [Fact]
+        public void MetaEstaConcluida_ComValorEconomizadoMenorQueObjetivo_DeveRetornarFalso()
+        {
+            // Act
+            var resultado = servico.MetaEstaConcluida(1000m, 999.99m);
+            // Assert
+            Assert.False(resultado);
+        }
+        [Fact]
+        public void CalcularPercentualProgresso_ComMetadeEconomizada_DeveRetornar50()
+        {
+            // Act
+            var resultado = servico.CalcularPercentualProgresso(1000m, 500m);
+            // Assert
+            Assert.Equal(50, resultado);
+        }
+        [Fact]
+        public void CalcularPercentualProgresso_QuaseConcluida_DeveArredondarParaBaixo()
+        {
+            // Act
+            var resultado = servico.CalcularPercentualProgresso(1000m, 999m);
+            // Assert
+            Assert.Equal(99, resultado);
+        }
+        [Fact]
+        public void CalcularPercentualProgresso_AcimaDoObjetivo_DeveLimitarEm100()
+        {
+            // Act
+            var resultado = servico.CalcularPercentualProgresso(1000m, 1200m);
+            // Assert
+            Assert.Equal(100, resultado);
+        }
+
+        [Fact]
         public void CalcularValorEconomizado_ComDepositosERetiradas_DeveCalcularSaldoCorreto()
         {
             // Arrange

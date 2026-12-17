@@ -236,6 +236,71 @@ namespace GerenciadorMetasFinanceiras.Tests{
         #region RegistrarTransacao
 
         [Fact]
+        public void RegistrarTransacao_DepositoComMetaConcluida_DeveLancarExcecao()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 1000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+       new Transacao(metaId, TipoTransacao.Deposito, 1000m){ Id = 1 }
+   };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+            // Act & Assert
+            var excecao = Assert.Throws<InvalidOperationException>(() => servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 100m));
+            Assert.Equal("Esta meta já foi concluída. Não é possível fazer novos depósitos.", excecao.Message);
+        }
+        [Fact]
+        public void RegistrarTransacao_DepositoQueUltrapassaObjetivo_DeveLancarExcecao()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 1000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+       new Transacao(metaId, TipoTransacao.Deposito, 800m){ Id = 1 }
+   };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+            // Act & Assert
+            var excecao = Assert.Throws<InvalidOperationException>(() => servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 500m));
+            Assert.Equal("O depósito ultrapassa o valor objetivo da meta. Faltam R$ 200,00 para concluí-lá.", excecao.Message);
+        }
+        [Fact]
+        public void RegistrarTransacao_DepositoQueCompletaObjetivo_DeveRegistrar()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 1000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+       new Transacao(metaId, TipoTransacao.Deposito, 800m){ Id = 1 }
+   };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+            // Act
+            var resultado = servico.RegistrarTransacao(metaId, TipoTransacao.Deposito, 200m);
+            // Assert
+            Assert.Equal(200m, resultado.Valor);
+            repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Once);
+        }
+        [Fact]
+        public void RegistrarTransacao_RetiradaComMetaConcluida_DeveRegistrar()
+        {
+            // Arrange
+            long metaId = 1;
+            var metaExistente = new MetaFinanceira("Casa", 1000m, 1) { Id = metaId };
+            var transacoes = new List<Transacao>{
+       new Transacao(metaId, TipoTransacao.Deposito, 1000m){ Id = 1 }
+   };
+            repositorioMetaMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(metaExistente);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId)).Returns(transacoes);
+            // Act
+            var resultado = servico.RegistrarTransacao(metaId, TipoTransacao.Retirada, 300m);
+            // Assert
+            Assert.Equal(TipoTransacao.Retirada, resultado.Tipo);
+            repositorioTransacaoMockado.Verify(r => r.CadastrarTransacao(It.IsAny<Transacao>()), Times.Once);
+        }
+
+        [Fact]
         public void RegistrarTransacao_ComDadosValidos_DeveRegistrarDeposito(){
             // Arrange
             long metaId = 1;

@@ -190,11 +190,26 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                     throw new KeyNotFoundException("Meta financeira não encontrada.");
                 }
 
-                if (tipo == TipoTransacao.Retirada){
-                    decimal saldoAtual = metaFinanceiraService.CalcularValorEconomizado(metaFinanceiraId);
+                decimal saldoAtual = metaFinanceiraService.CalcularValorEconomizado(metaFinanceiraId);
 
-                    if (valor > saldoAtual){
-                        throw new InvalidOperationException("O valor da retirada não pode ser maior que o saldo disponível.");
+                if (tipo == TipoTransacao.Retirada && valor > saldoAtual)
+                {
+                    throw new InvalidOperationException("O valor da retirada não pode ser maior que o saldo disponível.");
+                }
+
+                if (tipo == TipoTransacao.Deposito)
+                {
+                    if (metaFinanceiraService.MetaEstaConcluida(meta.ValorObjetivo, saldoAtual))
+                    {
+                        throw new InvalidOperationException("Esta meta já foi concluída. Não é possível fazer novos depósitos.");
+                    }
+
+                    decimal valorRestante = meta.ValorObjetivo - saldoAtual;
+
+                    if (valor > valorRestante)
+                    {
+                        string restanteFormatado = valorRestante.ToString("N2", new CultureInfo("pt-BR"));
+                        throw new InvalidOperationException($"O depósito ultrapassa o valor objetivo da meta. Faltam R$ {restanteFormatado} para concluí-lá.");
                     }
                 }
 

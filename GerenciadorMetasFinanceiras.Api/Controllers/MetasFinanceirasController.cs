@@ -140,11 +140,16 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         }
 
         private MetaFinanceiraResponse ConverterParaResposta(MetaFinanceira meta){
-            return new MetaFinanceiraResponse{
+            decimal valorEconomizado = service.CalcularValorEconomizado(meta.Id);
+
+            return new MetaFinanceiraResponse
+            {
                 Id = meta.Id,
                 Nome = meta.Nome,
                 ValorObjetivo = meta.ValorObjetivo,
-                ValorEconomizado = service.CalcularValorEconomizado(meta.Id)
+                ValorEconomizado = valorEconomizado,
+                Concluida = service.MetaEstaConcluida(meta.ValorObjetivo, valorEconomizado),
+                PercentualProgresso = service.CalcularPercentualProgresso(meta.ValorObjetivo, valorEconomizado)
             };
         }
     }
