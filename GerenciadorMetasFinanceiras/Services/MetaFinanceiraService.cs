@@ -36,6 +36,16 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
+        private void ValidarObjetivoNaoMenorQueEconomizado(long metaFinanceiraId, decimal valorObjetivo)
+        {
+            decimal valorEconomizado = CalcularValorEconomizado(metaFinanceiraId);
+
+            if (valorObjetivo < valorEconomizado)
+            {
+                throw new InvalidOperationException($"O valor objetivo não pode ser menor que o valor já economizado (R$ {valorEconomizado:N2}).");
+            }
+        }
+
         public List<MetaFinanceira> ListarMetas(long? usuarioId = null)
         {
             try
