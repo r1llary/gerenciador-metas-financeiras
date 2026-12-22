@@ -87,6 +87,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
+        public List<ItemExtrato> ListarExtratoFiltrado(long metaFinanceiraId, TipoTransacao? tipo, DateTime? dataInicio, DateTime? dataFim)
+        {
+            return FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
+        }
+
         public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina, TipoTransacao? tipo = null, DateTime? dataInicio = null, DateTime? dataFim = null)
         {
             try
