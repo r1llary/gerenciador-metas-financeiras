@@ -26,6 +26,7 @@ namespace GerenciadorMetasFinanceiras.Tests
             repositorioTransacaoMockado = new Mock<ITransacaoRepository>();
             loggerNulo = NullLogger<MetaFinanceiraService>.Instance;
             servico = new MetaFinanceiraService(repositorioMockado.Object, repositorioUsuarioMockado.Object, repositorioTransacaoMockado.Object, loggerNulo);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(It.IsAny<long>())).Returns(new List<Transacao>());
         }
 
         #region ListarMetas
@@ -620,6 +621,35 @@ namespace GerenciadorMetasFinanceiras.Tests
             repositorioMockado.Verify(r => r.ExcluirMeta(1), Times.Once);
             repositorioMockado.Verify(r => r.ExcluirMeta(2), Times.Once);
             repositorioMockado.Verify(r => r.ExcluirMeta(3), Times.Once);
+        }
+
+        [Fact]
+        public void AtualizarMeta_ComValorMenorQueEconomizado_DeveLancarExcecao()
+        {
+            // Arrange
+            long metaId = 1;
+            var meta = new MetaFinanceira("Viagem", 5000m, 1) { Id = metaId };
+            repositorioMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(meta);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
+                .Returns(new List<Transacao> { new Transacao(metaId, TipoTransacao.Deposito, 1000m) { Id = 1 } });
+            // Act & Assert
+            var excecao = Assert.Throws<InvalidOperationException>(() => servico.AtualizarMeta(metaId, "Viagem", 500m));
+            Assert.Contains("não pode ser menor que o valor já economizado", excecao.Message);
+            repositorioMockado.Verify(r => r.AtualizarMeta(It.IsAny<MetaFinanceira>()), Times.Never);
+        }
+        [Fact]
+        public void AtualizarMeta_ComValorIgualAoEconomizado_DevePermitirAtualizacao()
+        {
+            // Arrange
+            long metaId = 1;
+            var meta = new MetaFinanceira("Viagem", 5000m, 1) { Id = metaId };
+            repositorioMockado.Setup(r => r.ConsultarMeta(metaId)).Returns(meta);
+            repositorioTransacaoMockado.Setup(r => r.ListarTransacoesPorMeta(metaId))
+                .Returns(new List<Transacao> { new Transacao(metaId, TipoTransacao.Deposito, 1000m) { Id = 1 } });
+            // Act
+            servico.AtualizarMeta(metaId, "Viagem", 1000m);
+            // Assert
+            repositorioMockado.Verify(r => r.AtualizarMeta(It.IsAny<MetaFinanceira>()), Times.Once);
         }
 
         #endregion
