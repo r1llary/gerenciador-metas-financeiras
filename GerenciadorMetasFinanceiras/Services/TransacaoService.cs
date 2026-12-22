@@ -3,6 +3,7 @@ using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Utils;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 using System.Text;
@@ -146,10 +147,17 @@ namespace GerenciadorMetasFinanceiras.Core.Services
         {
             return extrato
                 .Where(item => !tipo.HasValue || item.Transacao.Tipo == tipo.Value)
-                .Where(item => !dataInicio.HasValue || item.Transacao.Data.Date >= dataInicio.Value.Date)
-                .Where(item => !dataFim.HasValue || item.Transacao.Data.Date <= dataFim.Value.Date)
+                .Where(item => !dataInicio.HasValue || DataLocal(item.Transacao.Data).Date >= dataInicio.Value.Date)
+                .Where(item => !dataFim.HasValue || DataLocal(item.Transacao.Data).Date <= dataFim.Value.Date)
                 .ToList();
         }
+
+        private static DateTime DataLocal(DateTime dataUtc)
+        {
+            TimeZoneInfo fuso = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(dataUtc, DateTimeKind.Utc), fuso);
+        }
+
         private (string campo, bool crescente) ValidarOrdenacao(string? ordenarPor, string? direcao)
         {
             string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
