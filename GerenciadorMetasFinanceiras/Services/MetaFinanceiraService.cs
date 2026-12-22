@@ -261,6 +261,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 }
 
                 ValidarNomeEValor(nome, valorObjetivo);
+                ValidarObjetivoNaoMenorQueEconomizado(id, valorObjetivo);
 
                 metaExistente.AtualizarDados(nome, valorObjetivo);
 
@@ -293,6 +294,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 decimal valorObjetivoAtualizado = valorObjetivo ?? metaExistente.ValorObjetivo;
 
                 ValidarNomeEValor(nomeAtualizado,valorObjetivoAtualizado);
+                ValidarObjetivoNaoMenorQueEconomizado(id, valorObjetivoAtualizado);
 
                 metaExistente.AtualizarDados(nomeAtualizado,valorObjetivoAtualizado);
 
