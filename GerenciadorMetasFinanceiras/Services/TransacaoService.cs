@@ -87,7 +87,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina)
+        public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina, TipoTransacao? tipo = null, DateTime? dataInicio = null, DateTime? dataFim = null)
         {
             try
             {
@@ -96,7 +96,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                     throw new ArgumentException("A página deve ser maior ou igual a 1.");
                 }
                 (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
-                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+                List<ItemExtrato> extrato = FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
                 List<ItemExtrato> itens = OrdenarExtrato(extrato, campo, crescente)
                     .Skip((pagina - 1) * TamanhoPagina)
                     .Take(TamanhoPagina)
