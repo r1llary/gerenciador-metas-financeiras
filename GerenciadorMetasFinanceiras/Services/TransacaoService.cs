@@ -141,6 +141,15 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
+
+        private static List<ItemExtrato> FiltrarExtrato(List<ItemExtrato> extrato, TipoTransacao? tipo, DateTime? dataInicio, DateTime? dataFim)
+        {
+            return extrato
+                .Where(item => !tipo.HasValue || item.Transacao.Tipo == tipo.Value)
+                .Where(item => !dataInicio.HasValue || item.Transacao.Data.Date >= dataInicio.Value.Date)
+                .Where(item => !dataFim.HasValue || item.Transacao.Data.Date <= dataFim.Value.Date)
+                .ToList();
+        }
         private (string campo, bool crescente) ValidarOrdenacao(string? ordenarPor, string? direcao)
         {
             string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
