@@ -59,9 +59,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ExportarTransacoes(long metaFinanceiraId, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        public IActionResult ExportarTransacoes(long metaFinanceiraId, [FromQuery] string? ordenarPor, [FromQuery] string? direcao, [FromQuery] TipoTransacao? tipo, [FromQuery] DateTime? dataInicio, [FromQuery] DateTime? dataFim)
         {
-            byte[] arquivo = service.ExportarExtratoCsv(metaFinanceiraId, ordenarPor, direcao);
+            byte[] arquivo = service.ExportarExtratoCsv(metaFinanceiraId, ordenarPor, direcao, tipo, dataInicio, dataFim);
             return File(arquivo, "text/csv; charset=utf-8", "transacoes.csv");
         }
 
