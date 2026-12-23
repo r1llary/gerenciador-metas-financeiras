@@ -1,5 +1,6 @@
 ﻿
 using GerenciadorMetasFinanceiras.Core.Domain.Entities;
+using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Models.Requests;
 using GerenciadorMetasFinanceiras.Core.Models.Responses;
@@ -22,11 +23,11 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ListarTransacoes(long metaFinanceiraId, [FromQuery] int? pagina, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        public IActionResult ListarTransacoes(long metaFinanceiraId, [FromQuery] int? pagina, [FromQuery] string? ordenarPor, [FromQuery] string? direcao, [FromQuery] TipoTransacao? tipo, [FromQuery] DateTime? dataInicio, [FromQuery] DateTime? dataFim)
         {
             if (pagina == null)
             {
-                List<TransacaoResponse> respostas = service.ListarExtratoPorMeta(metaFinanceiraId)
+                List<TransacaoResponse> respostas = service.ListarExtratoFiltrado(metaFinanceiraId, tipo, dataInicio, dataFim)
                     .Select(ConverterItemExtrato)
                     .ToList();
 
@@ -37,7 +38,7 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
                 });
             }
 
-            ResultadoPaginado<ItemExtrato> resultado = service.ListarExtratoPaginado(metaFinanceiraId, ordenarPor, direcao, pagina.Value);
+            ResultadoPaginado<ItemExtrato> resultado = service.ListarExtratoPaginado(metaFinanceiraId, ordenarPor, direcao, pagina.Value, tipo, dataInicio, dataFim);
 
             return Ok(new
             {
@@ -58,9 +59,9 @@ namespace GerenciadorMetasFinanceiras.Api.Controllers
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(TransacaoResponse), StatusCodes.Status500InternalServerError)]
-        public IActionResult ExportarTransacoes(long metaFinanceiraId, [FromQuery] string? ordenarPor, [FromQuery] string? direcao)
+        public IActionResult ExportarTransacoes(long metaFinanceiraId, [FromQuery] string? ordenarPor, [FromQuery] string? direcao, [FromQuery] TipoTransacao? tipo, [FromQuery] DateTime? dataInicio, [FromQuery] DateTime? dataFim)
         {
-            byte[] arquivo = service.ExportarExtratoCsv(metaFinanceiraId, ordenarPor, direcao);
+            byte[] arquivo = service.ExportarExtratoCsv(metaFinanceiraId, ordenarPor, direcao, tipo, dataInicio, dataFim);
             return File(arquivo, "text/csv; charset=utf-8", "transacoes.csv");
         }
 

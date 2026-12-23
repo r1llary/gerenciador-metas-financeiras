@@ -3,6 +3,7 @@ using GerenciadorMetasFinanceiras.Core.Enums;
 using GerenciadorMetasFinanceiras.Core.Interfaces;
 using GerenciadorMetasFinanceiras.Core.Models;
 using GerenciadorMetasFinanceiras.Core.Utils;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 using System.Text;
@@ -86,7 +87,12 @@ namespace GerenciadorMetasFinanceiras.Core.Services
             }
         }
 
-        public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina)
+        public List<ItemExtrato> ListarExtratoFiltrado(long metaFinanceiraId, TipoTransacao? tipo, DateTime? dataInicio, DateTime? dataFim)
+        {
+            return FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
+        }
+
+        public ResultadoPaginado<ItemExtrato> ListarExtratoPaginado(long metaFinanceiraId, string? ordenarPor, string? direcao, int pagina, TipoTransacao? tipo = null, DateTime? dataInicio = null, DateTime? dataFim = null)
         {
             try
             {
@@ -95,7 +101,7 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                     throw new ArgumentException("A página deve ser maior ou igual a 1.");
                 }
                 (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
-                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+                List<ItemExtrato> extrato = FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
                 List<ItemExtrato> itens = OrdenarExtrato(extrato, campo, crescente)
                     .Skip((pagina - 1) * TamanhoPagina)
                     .Take(TamanhoPagina)
@@ -114,13 +120,13 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
-        public byte[] ExportarExtratoCsv(long metaFinanceiraId, string? ordenarPor, string? direcao)
+        public byte[] ExportarExtratoCsv(long metaFinanceiraId, string? ordenarPor, string? direcao, TipoTransacao? tipo = null, DateTime? dataInicio = null, DateTime? dataFim = null)
         {
             try
             {
                 (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
                 logger.LogDebug("Exportando o extrato da meta financeira {MetaFinanceiraId} para CSV. Ordenação {Campo} {Crescente}.", metaFinanceiraId, campo, crescente);
-                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+                List<ItemExtrato> extrato = FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
                 CultureInfo cultura = new CultureInfo("pt-BR");
                 StringBuilder csv = new StringBuilder();
                 csv.AppendLine("Tipo;Valor;Data;Saldo");
@@ -141,6 +147,22 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
+
+        private static List<ItemExtrato> FiltrarExtrato(List<ItemExtrato> extrato, TipoTransacao? tipo, DateTime? dataInicio, DateTime? dataFim)
+        {
+            return extrato
+                .Where(item => !tipo.HasValue || item.Transacao.Tipo == tipo.Value)
+                .Where(item => !dataInicio.HasValue || DataLocal(item.Transacao.Data).Date >= dataInicio.Value.Date)
+                .Where(item => !dataFim.HasValue || DataLocal(item.Transacao.Data).Date <= dataFim.Value.Date)
+                .ToList();
+        }
+
+        private static DateTime DataLocal(DateTime dataUtc)
+        {
+            TimeZoneInfo fuso = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(dataUtc, DateTimeKind.Utc), fuso);
+        }
+
         private (string campo, bool crescente) ValidarOrdenacao(string? ordenarPor, string? direcao)
         {
             string campo = string.IsNullOrWhiteSpace(ordenarPor) ? "data" : ordenarPor.Trim().ToLower();
