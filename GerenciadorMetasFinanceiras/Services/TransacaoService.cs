@@ -120,13 +120,13 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
-        public byte[] ExportarExtratoCsv(long metaFinanceiraId, string? ordenarPor, string? direcao)
+        public byte[] ExportarExtratoCsv(long metaFinanceiraId, string? ordenarPor, string? direcao, TipoTransacao? tipo = null, DateTime? dataInicio = null, DateTime? dataFim = null)
         {
             try
             {
                 (string campo, bool crescente) = ValidarOrdenacao(ordenarPor, direcao);
                 logger.LogDebug("Exportando o extrato da meta financeira {MetaFinanceiraId} para CSV. Ordenação {Campo} {Crescente}.", metaFinanceiraId, campo, crescente);
-                List<ItemExtrato> extrato = ListarExtratoPorMeta(metaFinanceiraId);
+                List<ItemExtrato> extrato = FiltrarExtrato(ListarExtratoPorMeta(metaFinanceiraId), tipo, dataInicio, dataFim);
                 CultureInfo cultura = new CultureInfo("pt-BR");
                 StringBuilder csv = new StringBuilder();
                 csv.AppendLine("Tipo;Valor;Data;Saldo");
