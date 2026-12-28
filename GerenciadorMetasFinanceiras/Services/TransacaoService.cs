@@ -132,11 +132,11 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 csv.AppendLine("Tipo;Valor;Data;Saldo");
                 foreach (ItemExtrato item in OrdenarExtrato(extrato, campo, crescente))
                 {
-                    string tipo = item.Transacao.Tipo == TipoTransacao.Deposito ? "Depósito" : "Retirada";
+                    string tipoTexto = item.Transacao.Tipo == TipoTransacao.Deposito ? "Depósito" : "Retirada";
                     string valor = item.Transacao.Valor.ToString("F2", cultura);
                     string data = item.Transacao.Data.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
                     string saldo = item.SaldoApos.ToString("F2", cultura);
-                    csv.AppendLine($"{tipo};{valor};{data};{saldo}");
+                    csv.AppendLine($"{tipoTexto};{valor};{data};{saldo}");
                 }
                 logger.LogInformation("Exportação do extrato da meta financeira {MetaFinanceiraId} concluída. {Quantidade} registros exportados.", metaFinanceiraId, extrato.Count);
                 return UtilitarioCsv.ConverterParaBytes(csv);
