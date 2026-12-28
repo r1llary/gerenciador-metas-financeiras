@@ -103,6 +103,26 @@ namespace GerenciadorMetasFinanceiras.Core.Services
                 throw;
             }
         }
+
+        private ResultadoPaginado<MetaFinanceira> ListarMetasPaginadoPorSituacao(long? usuarioId, string campo, bool crescente, int pagina, bool concluida)
+        {
+            ResultadoPaginado<MetaFinanceira> todas = repository.ListarMetasPaginado(usuarioId, campo, crescente, 1, int.MaxValue);
+            List<MetaFinanceira> filtradas = todas.Itens
+                .Where(meta => MetaEstaConcluida(meta.ValorObjetivo, CalcularValorEconomizado(meta.Id)) == concluida)
+                .ToList();
+            List<MetaFinanceira> itens = filtradas
+                .Skip((pagina - 1) * TamanhoPagina)
+                .Take(TamanhoPagina)
+                .ToList();
+            return new ResultadoPaginado<MetaFinanceira>
+            {
+                Itens = itens,
+                TotalRegistros = filtradas.Count,
+                Pagina = pagina,
+                TamanhoPagina = TamanhoPagina
+            };
+        }
+
         public byte[] ExportarMetasCsv(long? usuarioId, string? ordenarPor, string? direcao)
         {
             try
